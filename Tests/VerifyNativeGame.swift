@@ -187,13 +187,18 @@ func runAllTests() throws {
         assertTrue(s.stats.friendship <= -49.5, "Slapping must push friendship down past -40 to <= -49.5 (got \(s.stats.friendship))")
         stepWorld(world, seconds: 0.5)
         assertTrue(s.state == .dying, "Despair must transition character to .dying")
-        assertTrue(audio.playedSounds.contains(where: { $0.fileName == "慟哭.mp3" }), "Despair death must play 慟哭.mp3")
+        assertTrue(
+            audio.playedSequences.contains(where: { $0.files == ["慟哭.mp3", "慟哭.mp3"] && $0.loop == false }),
+            "Despair death must play 慟哭.mp3 TWICE as a non-looping sequence"
+        )
 
-        // 死亡アニメ完了後に DeathWimple を生成
-        stepWorld(world, seconds: 3.5)
+        // 死亡進行度(黒化演出用)が 0→1 へ進み、完了後に DeathWimple を生成
+        stepWorld(world, seconds: 1.5)
+        assertTrue(s.stats.deathProgress >= 0.4 && s.stats.deathProgress < 1.0, "deathProgress must advance during dying (got \(s.stats.deathProgress))")
+        stepWorld(world, seconds: 2.0)
         assertTrue(world.items.placedItems.contains(where: { $0.id == "DeathWimple" }), "DeathWimple must spawn after dying")
     }
-    print("✓ [4/21] Fearful drag lock + slap (-2.5*2s) to -50 despair death + 慟哭.mp3 passed")
+    print("✓ [4/21] Fearful drag lock + slap (-2.5*2s) to -50 despair death + 慟哭.mp3 x2 passed")
 
     // 5. 仲間死亡（DeathWimple）反応で ひきつけ.mp3 ⇄ ヌンデ.mp3 リピート哀悼
     do {
@@ -859,8 +864,16 @@ func runAllTests() throws {
         assertTrue(simultaneous.allSatisfy { !$0.isEnded }, "Simultaneous voices must NOT cut each other off")
         for h in simultaneous { h.stop() }
         assertTrue(avAudio.activeVoiceChannelCount == 0, "All 4 channels must release cleanly after stop")
+
+        // 非ループ連続再生（死亡時 慟哭.mp3 × 2 回相当）が強参照保持され、stop() で完全に解放されること
+        let retainedSeq = avAudio.playSequence(["無音08.mp3", "無音08.mp3"], pitch: 1.0, loop: false)
+        assertTrue(retainedSeq != nil, "Non-loop sequence must start")
+        assertTrue(avAudio.activeSequenceCount == 1, "Non-loop sequence must be retained until completion/stop (got \(avAudio.activeSequenceCount))")
+        retainedSeq?.stop()
+        assertTrue(avAudio.activeSequenceCount == 0, "Stopped sequence must be released (got \(avAudio.activeSequenceCount))")
+        assertTrue(avAudio.activeVoiceChannelCount == 0, "Stopped sequence channel must release cleanly (got \(avAudio.activeVoiceChannelCount))")
     }
-    print("✓ [20/21] AVAudioService voice volume, 4-voice polyphony & zero channel leak passed")
+    print("✓ [20/21] AVAudioService voice volume, polyphony, sequence retention & zero channel leak passed")
 
     // 21. 速度/モーション異常 & ソーシャル待機スタック回帰テスト
     do {
@@ -918,9 +931,60 @@ func runAllTests() throws {
             assertTrue(p2.state == .gameReaction, "Partner p2 must arrive and enter .gameReaction cleanly (got \(p2.state))")
         }
     }
-    print("✓ [21/21] Baby idle throttle, 120Hz jitter cap, hideout stability & social stall fix passed")
+    print("✓ [21/22] Baby idle throttle, 120Hz jitter cap, hideout stability & social stall fix passed")
 
-    print("\n🎉 ALL 21 HEADLESS NATIVE VERIFICATION SUITES PASSED!")
+    // 22. 観察ウィンドウ対象の1分ごとランダム自動切替
+    do {
+        let (world, _) = makeTestWorld(catalog: catalog)
+        _ = world.social.setChatFrequency(0.0)
+        world.setActiveMitigationLevel(id: "hungerDecay", level: 4)
+        let s1 = world.spawnCharacter(kindRaw: "speaki", x: 200, y: 300, friendship: 10, hunger: 100)!
+        let s2 = world.spawnCharacter(kindRaw: "speaki", x: 450, y: 300, friendship: 10, hunger: 100)!
+        let s3 = world.spawnCharacter(kindRaw: "speaki", x: 700, y: 300, friendship: 10, hunger: 100)!
+        let npc = world.spawnCharacter(kindRaw: "uninse", x: 500, y: 600)!
+        let dying = world.spawnCharacter(kindRaw: "speaki", x: 850, y: 600, friendship: 10, hunger: 90)!
+        dying.state = .dying
+
+        let validIds = Set([s1.id, s2.id, s3.id])
+
+        // ウィンドウを開くと生存プレイアブルから即時自動選択される（NPC/死亡中は選ばれない）
+        world.setObservationWindowOpen(true)
+        guard let initialId = world.highlightedCharId else {
+            assertTrue(false, "Opening observation window must auto-select a playable Speaki")
+            return
+        }
+        assertTrue(validIds.contains(initialId) && initialId != npc.id && initialId != dying.id, "Auto-selected target must be a living playable Speaki")
+
+        // 55秒ではまだ切り替わらない
+        stepWorld(world, seconds: 55.0)
+        assertTrue(world.highlightedCharId == initialId, "Observation target must NOT switch before 60s")
+
+        // 累計61秒で別の生存プレイアブルへ切り替わる
+        stepWorld(world, seconds: 6.0)
+        guard let rotatedId = world.highlightedCharId else {
+            assertTrue(false, "Rotated observation target must not be nil")
+            return
+        }
+        assertTrue(validIds.contains(rotatedId) && rotatedId != initialId, "Observation target must switch to a different living playable Speaki at 60s (prev=\(initialId), cur=\(rotatedId))")
+
+        // 手動選択時はタイマーリセットされ、再び55秒は維持・61秒で切替
+        let manualId = (rotatedId == s1.id) ? s2.id : s1.id
+        world.toggleHighlight(id: manualId)
+        assertTrue(world.highlightedCharId == manualId, "Manual toggleHighlight must set target")
+        stepWorld(world, seconds: 55.0)
+        assertTrue(world.highlightedCharId == manualId, "Manual target must hold for 55s after timer reset")
+        stepWorld(world, seconds: 6.0)
+        assertTrue(world.highlightedCharId != manualId && validIds.contains(world.highlightedCharId ?? -1), "Target must rotate away from manual target after 60s")
+
+        // ウィンドウを閉じている間は切り替わらない
+        let closedId = world.highlightedCharId
+        world.setObservationWindowOpen(false)
+        stepWorld(world, seconds: 70.0)
+        assertTrue(world.highlightedCharId == closedId, "Observation target must NOT rotate while window is closed")
+    }
+    print("✓ [22/22] Observation window 60s random auto-rotation passed")
+
+    print("\n🎉 ALL 22 HEADLESS NATIVE VERIFICATION SUITES PASSED!")
 }
 
 try runAllTests()

@@ -94,6 +94,8 @@ final class GameViewModel: ObservableObject {
     @Published var selectedPlacementItemType: String = "item"
     @Published var isPlaytestPanelOpen: Bool = false
     @Published var isObservationWindowOpen: Bool = false
+    @Published private(set) var autoRotateObservationTarget: Bool = true
+    @Published private(set) var observationNextSwitchSec: Int = Int(GameConstants.observationRotateIntervalSec)
     @Published var activeModal: ActiveModal? = nil
 
     private var quitObserver: NSObjectProtocol?
@@ -258,6 +260,16 @@ final class GameViewModel: ObservableObject {
         if highlightedCharName != hiName {
             highlightedCharName = hiName
         }
+        if isObservationWindowOpen != world.isObservationWindowOpen {
+            isObservationWindowOpen = world.isObservationWindowOpen
+        }
+        if autoRotateObservationTarget != world.autoRotateObservationTarget {
+            autoRotateObservationTarget = world.autoRotateObservationTarget
+        }
+        let nextSwitchSec = max(0, Int(ceil((world.observationRotateIntervalMs - world.observationRotateElapsedMs) / 1000.0)))
+        if observationNextSwitchSec != nextSwitchSec {
+            observationNextSwitchSec = nextSwitchSec
+        }
     }
 
     private func displayStateLabel(for char: CharacterEntity) -> String {
@@ -295,7 +307,7 @@ final class GameViewModel: ObservableObject {
     func resetSaveAndRestartToTitle() {
         activeModal = nil
         isPlaytestPanelOpen = false
-        isObservationWindowOpen = false
+        setObservationWindowOpen(false)
         selectedPlacementItemId = nil
         world.resetSaveAndRestartToTitle()
         scene.forceSyncNow()
@@ -350,8 +362,22 @@ final class GameViewModel: ObservableObject {
     func toggleHighlight(id: Int) {
         world.toggleHighlight(id: id)
         if world.highlightedCharId != nil {
-            isObservationWindowOpen = true
+            setObservationWindowOpen(true)
         }
+        syncSnapshotFromWorld()
+    }
+
+    func setObservationWindowOpen(_ open: Bool) {
+        world.setObservationWindowOpen(open)
+        syncSnapshotFromWorld()
+    }
+
+    func toggleObservationWindow() {
+        setObservationWindowOpen(!world.isObservationWindowOpen)
+    }
+
+    func toggleAutoRotateObservation() {
+        world.setAutoRotateObservationTarget(!world.autoRotateObservationTarget)
         syncSnapshotFromWorld()
     }
 

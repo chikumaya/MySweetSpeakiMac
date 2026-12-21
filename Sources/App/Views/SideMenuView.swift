@@ -224,7 +224,7 @@ struct SideMenuView: View {
     private var speakisTabView: some View {
         VStack(spacing: 0) {
             HStack {
-                Button(action: { vm.isObservationWindowOpen.toggle() }) {
+                Button(action: { vm.toggleObservationWindow() }) {
                     Label(
                         vm.isObservationWindowOpen ? "観察ウィンドウを閉じる" : "観察ウィンドウを開く",
                         systemImage: "text.bubble.fill"

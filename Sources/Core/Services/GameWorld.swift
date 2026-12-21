@@ -74,6 +74,10 @@ public final class GameWorld {
 
     // UI・演出イベントフック
     public var isGiftUIVisible: Bool = false
+    public var isObservationWindowOpen: Bool = false
+    public var autoRotateObservationTarget: Bool = true
+    public var observationRotateIntervalMs: Double = GameConstants.observationRotateIntervalSec * 1000.0
+    public var observationRotateElapsedMs: Double = 0.0
     public var pendingParticles: [ParticleEffectEvent] = []
     private var transientRemovals: [(charId: Int, remainingMs: Double)] = []
     public var onUIInvalidate: (() -> Void)?
@@ -111,6 +115,7 @@ public final class GameWorld {
         nextCharId = 0
         speakiCount = 0
         highlightedCharId = nil
+        observationRotateElapsedMs = 0.0
         globalCharScale = 1.0
         overlapSettings = .default
         chatGain = GameConstants.chatGainDefault
@@ -189,6 +194,7 @@ public final class GameWorld {
         interactTarget = nil
         giftPartner = nil
         highlightedCharId = nil
+        observationRotateElapsedMs = 0.0
         isGiftUIVisible = false
     }
 
@@ -202,6 +208,7 @@ public final class GameWorld {
         messages.update(dtMs: clampedDt)
         updateTransientRemovals(dtMs: clampedDt)
         updateCharacters(dtMs: clampedDt)
+        updateObservationRotation(dtMs: clampedDt)
         items.update(dtMs: clampedDt)
         updateHappinessAndFeeder(dtMs: clampedDt)
         save.update(dtMs: clampedDt)
@@ -466,8 +473,67 @@ public final class GameWorld {
             highlightedCharId = id
             messages.clear()
         }
+        observationRotateElapsedMs = 0.0
         scheduleAutoSave()
         onUIInvalidate?()
+    }
+
+    public func setObservationWindowOpen(_ open: Bool) {
+        isObservationWindowOpen = open
+        observationRotateElapsedMs = 0.0
+        if open && autoRotateObservationTarget && highlightedCharId == nil {
+            _ = rotateObservationTarget(excludeCurrent: false)
+        }
+        onUIInvalidate?()
+    }
+
+    public func setAutoRotateObservationTarget(_ enabled: Bool) {
+        autoRotateObservationTarget = enabled
+        observationRotateElapsedMs = 0.0
+        if enabled && isObservationWindowOpen && highlightedCharId == nil {
+            _ = rotateObservationTarget(excludeCurrent: false)
+        }
+        onUIInvalidate?()
+    }
+
+    @discardableResult
+    public func rotateObservationTarget(excludeCurrent: Bool = true) -> CharacterEntity? {
+        let candidates = characters.filter {
+            $0.kind.isPlayable && $0.state != .dying && !$0.isPendingDeletion
+        }
+        guard !candidates.isEmpty else { return nil }
+        let pool: [CharacterEntity]
+        if excludeCurrent {
+            let others = candidates.filter { $0.id != highlightedCharId }
+            pool = others.isEmpty ? candidates : others
+        } else {
+            pool = candidates
+        }
+        guard let picked = pool.randomElement() else { return nil }
+        observationRotateElapsedMs = 0.0
+        if picked.id != highlightedCharId {
+            highlightedCharId = picked.id
+            messages.clear()
+            messages.logStateChange(picked)
+            scheduleAutoSave()
+            onUIInvalidate?()
+        }
+        return picked
+    }
+
+    private func updateObservationRotation(dtMs: Double) {
+        guard isObservationWindowOpen && autoRotateObservationTarget else {
+            observationRotateElapsedMs = 0.0
+            return
+        }
+        if highlightedCharId == nil {
+            _ = rotateObservationTarget(excludeCurrent: false)
+            return
+        }
+        observationRotateElapsedMs += dtMs
+        if observationRotateElapsedMs >= observationRotateIntervalMs {
+            _ = rotateObservationTarget(excludeCurrent: true)
+        }
     }
 
     public func callNPC(kindRaw: String) {

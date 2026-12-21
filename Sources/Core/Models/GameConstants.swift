@@ -201,6 +201,7 @@ public enum GameConstants {
 
     public static let autoSaveIntervalSec: Double = 5.0
     public static let debounceSaveDelaySec: Double = 0.4
+    public static let observationRotateIntervalSec: Double = 60.0
 
     public static func clampScale(_ scale: Double, fallback: Double = 1.0) -> Double {
         let v = scale.isFinite ? scale : fallback

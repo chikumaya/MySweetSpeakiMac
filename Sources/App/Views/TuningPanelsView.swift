@@ -7,7 +7,7 @@ private enum PlaytestTuningTab: String, CaseIterable {
     case general = "基本・音量"
     case lifecycle = "育成・給餌"
     case consumption = "消費・NPC"
-    case variety = "反応・ゆらぎ"
+    case variety = "反応ゆらぎ"
     case death = "死の重み"
 }
 
@@ -54,17 +54,31 @@ struct PlaytestTuningPanelView: View {
                 Spacer()
             }
 
-            Picker("", selection: $selectedTab) {
+            HStack(spacing: 4) {
                 ForEach(PlaytestTuningTab.allCases, id: \.rawValue) { tab in
-                    Text(tab.rawValue).tag(tab)
+                    let isSelected = (selectedTab == tab)
+                    Button(action: { selectedTab = tab }) {
+                        Text(tab.rawValue)
+                            .font(.caption2.weight(.semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 5)
+                            .padding(.horizontal, 4)
+                            .background(isSelected ? Color.purple : Color.clear)
+                            .foregroundColor(isSelected ? .white : .primary)
+                            .cornerRadius(6)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
+            .padding(3)
+            .background(Color.black.opacity(0.06))
+            .cornerRadius(8)
 
             Divider()
 
-            ScrollView {
+            ScrollView(.vertical, showsIndicators: true) {
                 VStack(alignment: .leading, spacing: 10) {
                     switch selectedTab {
                     case .general:
@@ -79,14 +93,17 @@ struct PlaytestTuningPanelView: View {
                         deathSection
                     }
                 }
-                .padding(.vertical, 2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, 4)
+                .padding(.trailing, 14)
+                .padding(.vertical, 4)
             }
-            .frame(maxHeight: 350)
+            .frame(minHeight: 240, maxHeight: 380)
         }
         .padding(14)
-        .frame(width: 400)
+        .frame(width: 430)
         .background(.regularMaterial)
-        .cornerRadius(14)
+        .clipShape(RoundedRectangle(cornerRadius: 14))
         .overlay(
             RoundedRectangle(cornerRadius: 14)
                 .stroke(Color.black.opacity(0.12), lineWidth: 1)
@@ -297,6 +314,7 @@ struct PlaytestTuningPanelView: View {
                 Text("※ おしゃべり中断は「叩く」のみ有効。好感度は 機嫌 × ランダム秒 で上昇します。")
                     .font(.caption2)
                     .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -349,6 +367,7 @@ struct PlaytestTuningPanelView: View {
                         mitigatedRate))
                 .font(.caption2)
                 .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
 
             mitigationLevelRow(
                 id: "cooldownReduction",
@@ -647,6 +666,7 @@ struct PlaytestTuningPanelView: View {
                         GameConstants.allyDeathMoodRate * vm.playtestConfig.griefSadDurationSec))
                 .font(.caption2)
                 .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
                 .background(Color.indigo.opacity(0.08))

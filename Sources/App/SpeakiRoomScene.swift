@@ -386,24 +386,24 @@ private final class CharacterVisualNode: SKNode {
             vec4 c = texture2D(u_texture, v_tex_coord);
             if (c.a <= 0.001) {
                 gl_FragColor = vec4(0.0);
-                return;
+            } else {
+                vec3 rgb = c.rgb / c.a;
+                float luma = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
+                rgb = mix(rgb, vec3(luma), clamp(a_extra.x, 0.0, 1.0));
+                rgb = mix(vec3(luma), rgb, a_filter.z);
+                float cH = cos(a_filter.x);
+                float sH = sin(a_filter.x);
+                mat3 hueMat = mat3(
+                    vec3(0.213 + cH * 0.787 - sH * 0.213, 0.213 - cH * 0.213 + sH * 0.143, 0.213 - cH * 0.213 - sH * 0.787),
+                    vec3(0.715 - cH * 0.715 - sH * 0.715, 0.715 + cH * 0.285 + sH * 0.140, 0.715 - cH * 0.715 + sH * 0.715),
+                    vec3(0.072 - cH * 0.072 + sH * 0.928, 0.072 - cH * 0.072 - sH * 0.283, 0.072 + cH * 0.928 + sH * 0.072)
+                );
+                rgb = hueMat * rgb;
+                rgb = (rgb - 0.5) * a_filter.w + 0.5;
+                rgb = rgb * a_filter.y;
+                rgb = clamp(rgb, 0.0, 1.0);
+                gl_FragColor = vec4(rgb * c.a, c.a) * v_color_mix.a;
             }
-            vec3 rgb = c.rgb / c.a;
-            float luma = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
-            rgb = mix(rgb, vec3(luma), clamp(a_extra.x, 0.0, 1.0));
-            rgb = mix(vec3(luma), rgb, a_filter.z);
-            float cH = cos(a_filter.x);
-            float sH = sin(a_filter.x);
-            mat3 hueMat = mat3(
-                vec3(0.213 + cH * 0.787 - sH * 0.213, 0.213 - cH * 0.213 + sH * 0.143, 0.213 - cH * 0.213 - sH * 0.787),
-                vec3(0.715 - cH * 0.715 - sH * 0.715, 0.715 + cH * 0.285 + sH * 0.140, 0.715 - cH * 0.715 + sH * 0.715),
-                vec3(0.072 - cH * 0.072 + sH * 0.928, 0.072 - cH * 0.072 - sH * 0.283, 0.072 + cH * 0.928 + sH * 0.072)
-            );
-            rgb = hueMat * rgb;
-            rgb = (rgb - 0.5) * a_filter.w + 0.5;
-            rgb = rgb * a_filter.y;
-            rgb = clamp(rgb, 0.0, 1.0);
-            gl_FragColor = vec4(rgb * c.a, c.a) * v_color_mix.a;
         }
         """
         let shader = SKShader(source: source)
@@ -646,10 +646,11 @@ private final class CharacterVisualNode: SKNode {
 
         // 幸せ発光・ハイライト枠 & ▼マーカー
         happyGlowSprite.size = CGSize(width: scaledSize * 1.45, height: scaledSize * 1.45)
-        if cachedHappyGlowing != char.isHappyGlowing {
-            cachedHappyGlowing = char.isHappyGlowing
+        let showHappyGlow = char.isHappyGlowing && char.state != .dying
+        if cachedHappyGlowing != showHappyGlow {
+            cachedHappyGlowing = showHappyGlow
             happyGlowSprite.removeAction(forKey: "happyShimmer")
-            if char.isHappyGlowing {
+            if showHappyGlow {
                 happyGlowSprite.isHidden = false
                 happyGlowSprite.alpha = 0.72
                 happyGlowSprite.setScale(0.96)
@@ -773,7 +774,7 @@ private final class CharacterVisualNode: SKNode {
         bubbleBg.position = CGPoint(x: scaledSize * 0.5 + cachedBubbleWidth * 0.5 + 8.0, y: 0)
 
         // フィールドステータスバー（好感度 / 空腹度）
-        let gaugesVisible = (char.stats.deathProgress <= 0 && char.canInteract)
+        let gaugesVisible = (char.state != .dying && char.stats.deathProgress <= 0 && char.canInteract)
         if cachedGaugesVisible != gaugesVisible {
             cachedGaugesVisible = gaugesVisible
             statusBarsNode.isHidden = !gaugesVisible
@@ -865,36 +866,36 @@ private final class CharacterVisualNode: SKNode {
     }
 
     private func applyBodyFilters(char: CharacterEntity, dist: VisualDistortion) {
-        let hueRad: Double
-        let brightness: Double
-        let saturate: Double
-        let contrast: Double
-        let grayscale: Double
-
         if char.state == .dying {
-            let p = max(0.0, min(1.0, char.stats.deathProgress))
-            hueRad = 0.0
-            brightness = max(0.0, 1.0 - p * 1.2)
-            saturate = 1.0
-            contrast = 1.0
-            grayscale = min(1.0, p * 1.5)
-            bodySprite.alpha = 1.0
-        } else {
-            hueRad = (dist.hueRotateDeg ?? 0.0) * (.pi / 180.0)
-            saturate = dist.saturate
-            contrast = dist.contrast
-            grayscale = 0.0
-            if char.isHappyGlowing &&
-                dist.hueRotateDeg == nil &&
-                abs(dist.brightness - 1.0) < 0.001 &&
-                abs(dist.saturate - 1.0) < 0.001 &&
-                abs(dist.contrast - 1.0) < 0.001 {
-                brightness = 1.0 + 0.18 * (0.5 + 0.5 * sin(CACurrentMediaTime() * Double.pi))
-            } else {
-                brightness = dist.brightness
+            // 元バージョンの brightness = max(0, 1.0 - p * 1.2) を SpriteKit ネイティブの黒ブレンドで確実に再現
+            if isFilterShaderAttached {
+                bodySprite.shader = nil
+                isFilterShaderAttached = false
             }
-            bodySprite.alpha = CGFloat(max(0.0, min(1.0, dist.opacity)))
+            let p = max(0.0, min(1.0, char.stats.deathProgress))
+            let darkness = min(1.0, p * 1.2)
+            bodySprite.color = .black
+            bodySprite.colorBlendFactor = CGFloat(darkness)
+            bodySprite.alpha = 1.0
+            return
         }
+
+        bodySprite.colorBlendFactor = 0.0
+        let hueRad = (dist.hueRotateDeg ?? 0.0) * (.pi / 180.0)
+        let saturate = dist.saturate
+        let contrast = dist.contrast
+        let grayscale = 0.0
+        let brightness: Double
+        if char.isHappyGlowing &&
+            dist.hueRotateDeg == nil &&
+            abs(dist.brightness - 1.0) < 0.001 &&
+            abs(dist.saturate - 1.0) < 0.001 &&
+            abs(dist.contrast - 1.0) < 0.001 {
+            brightness = 1.0 + 0.18 * (0.5 + 0.5 * sin(CACurrentMediaTime() * Double.pi))
+        } else {
+            brightness = dist.brightness
+        }
+        bodySprite.alpha = CGFloat(max(0.0, min(1.0, dist.opacity)))
 
         let isNeutral = abs(hueRad) < 0.001 &&
             abs(brightness - 1.0) < 0.001 &&

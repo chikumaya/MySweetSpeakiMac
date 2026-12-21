@@ -68,6 +68,8 @@ public final class AVAudioService: AudioPlaying {
     private var channels: [AudioChannel] = []
     private let channelQueue = DispatchQueue(label: "com.mysweetspeaki.audio.channels")
     private var nextPlaybackToken: UInt64 = 0
+    private var activeSequences: [ObjectIdentifier: SequenceVoiceHandle] = [:]
+    private let sequenceLock = NSLock()
     private var bgmPlayer: AVAudioPlayer?
     private var shouldPlayBGM: Bool = false
     private let resourcesBaseURL: URL
@@ -77,6 +79,12 @@ public final class AVAudioService: AudioPlaying {
         channelQueue.sync {
             channels.reduce(0) { $0 + ($1.isBusy ? 1 : 0) }
         }
+    }
+
+    public var activeSequenceCount: Int {
+        sequenceLock.lock()
+        defer { sequenceLock.unlock() }
+        return activeSequences.count
     }
 
     public final class AVVoiceHandle: VoicePlaybackHandle {
@@ -115,14 +123,12 @@ public final class AVAudioService: AudioPlaying {
             self.durationSec = durationSec
         }
 
-        fileprivate func setStopAction(_ action: @escaping () -> Void) {
+        fileprivate func setStopAction(_ action: @escaping () -> Void) -> Bool {
             lock.lock()
-            if _isEnded {
-                lock.unlock()
-                return
-            }
+            defer { lock.unlock() }
+            guard !_isEnded else { return false }
             _stopAction = action
-            lock.unlock()
+            return true
         }
 
         fileprivate func markEnded(invokeCallback: Bool) {
@@ -422,7 +428,7 @@ public final class AVAudioService: AudioPlaying {
             channel.isBusy = true
             channel.currentHandle = handle
 
-            handle.setStopAction { [weak self, weak channel] in
+            let attached = handle.setStopAction { [weak self, weak channel] in
                 guard let self else { return }
                 self.channelQueue.async {
                     guard let channel, channel.currentToken == token else { return }
@@ -431,6 +437,12 @@ public final class AVAudioService: AudioPlaying {
                     channel.currentHandle = nil
                     channel.currentToken = 0
                 }
+            }
+            guard attached else {
+                channel.isBusy = false
+                channel.currentHandle = nil
+                channel.currentToken = 0
+                return
             }
 
             channel.player.scheduleBuffer(
@@ -460,7 +472,23 @@ public final class AVAudioService: AudioPlaying {
     @discardableResult
     public func playSequence(_ fileNames: [String], pitch: Double = 1.0, loop: Bool = false) -> VoicePlaybackHandle? {
         guard isAudioEnabled, !fileNames.isEmpty else { return nil }
-        return SequenceVoiceHandle(audio: self, fileNames: fileNames, pitch: pitch, loop: loop)
+        guard let seq = SequenceVoiceHandle(audio: self, fileNames: fileNames, pitch: pitch, loop: loop) else {
+            return nil
+        }
+        // 非ループの連続再生（死亡時の慟哭2回など）は呼び出し側がハンドルを手放しても完走させる
+        if !loop && !seq.isEnded {
+            let key = ObjectIdentifier(seq)
+            sequenceLock.lock()
+            activeSequences[key] = seq
+            sequenceLock.unlock()
+            seq.onRelease = { [weak self] in
+                guard let self else { return }
+                self.sequenceLock.lock()
+                self.activeSequences.removeValue(forKey: key)
+                self.sequenceLock.unlock()
+            }
+        }
+        return seq
     }
 }
 
@@ -469,6 +497,7 @@ public final class SequenceVoiceHandle: VoicePlaybackHandle {
     public private(set) var isEnded: Bool = false
     public private(set) var durationSec: Double = 0
     public var onEnded: (() -> Void)?
+    internal var onRelease: (() -> Void)?
 
     private weak var audio: AudioPlaying?
     private let fileNames: [String]
@@ -492,6 +521,9 @@ public final class SequenceVoiceHandle: VoicePlaybackHandle {
         guard !isEnded, let audio else { return false }
         guard let child = audio.playSound(fileName: fileNames[idx], pitch: pitch) else {
             isEnded = true
+            let release = onRelease
+            onRelease = nil
+            release?()
             return false
         }
         activeChild = child
@@ -513,7 +545,10 @@ public final class SequenceVoiceHandle: VoicePlaybackHandle {
                 self.isEnded = true
                 let cb = self.onEnded
                 self.onEnded = nil
+                let release = self.onRelease
+                self.onRelease = nil
                 cb?()
+                release?()
             }
         }
         return true
@@ -523,9 +558,12 @@ public final class SequenceVoiceHandle: VoicePlaybackHandle {
         guard !isEnded else { return }
         isEnded = true
         onEnded = nil
+        let release = onRelease
+        onRelease = nil
         let child = activeChild
         activeChild = nil
         child?.onEnded = nil
         child?.stop()
+        release?()
     }
 }

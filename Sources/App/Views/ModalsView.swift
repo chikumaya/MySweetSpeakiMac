@@ -148,8 +148,25 @@ struct ObservationWindowView: View {
                     .foregroundColor(.orange)
                 Text(vm.highlightedCharName.map { "観察中: \($0)" } ?? "スピキに ★ を付けて観察")
                     .font(.caption.bold())
+                    .lineLimit(1)
                 Spacer()
-                Button(action: { vm.isObservationWindowOpen = false }) {
+                Button(action: { vm.toggleAutoRotateObservation() }) {
+                    HStack(spacing: 3) {
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                        Text(vm.autoRotateObservationTarget ? "\(vm.observationNextSwitchSec)s" : "固定")
+                            .monospacedDigit()
+                    }
+                    .font(.caption2.weight(.semibold))
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background((vm.autoRotateObservationTarget ? Color.orange : Color.secondary).opacity(0.18))
+                    .foregroundColor(vm.autoRotateObservationTarget ? .orange : .secondary)
+                    .cornerRadius(6)
+                }
+                .buttonStyle(.plain)
+                .help("1分ごとに観察対象をランダム切替")
+
+                Button(action: { vm.setObservationWindowOpen(false) }) {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundColor(.secondary)
                 }

@@ -408,7 +408,7 @@ public class CharacterEntity: Identifiable {
         if world.highlightedCharId == id {
             dyingHighlightClearRemainingMs = 3000.0
         }
-        _ = world.audio.playSound(fileName: "慟哭.mp3", pitch: stats.voicePitch)
+        _ = world.audio.playSequence(["慟哭.mp3", "慟哭.mp3"], pitch: stats.voicePitch, loop: false)
         world.applyGriefShock(from: self)
         let cause = (hasHunger && stats.hunger <= 0) ? "starvation" : "despair"
         world.diagnostics.logDeath(character: self, cause: cause, totalDeathCount: world.totalDeathCount)

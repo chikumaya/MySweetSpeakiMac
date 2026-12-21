@@ -102,6 +102,7 @@ public class CharacterEntity: Identifiable {
     public var isPendingDeletion: Bool = false
     public var isPendingEvolution: Bool = false
     public var isHappyGlowing: Bool = false
+    public var hasPlayedCriticalWail: Bool = false
 
     // タイマー（dtMs 累積ベースでテスト決定性を確保）
     public var stateElapsedMs: Double = 0
@@ -244,6 +245,26 @@ public class CharacterEntity: Identifiable {
         }
     }
 
+    private func checkCriticalWail(world: GameWorld) {
+        guard state != .dying, !isPendingDeletion, (hasHunger || hasEmotion) else { return }
+        let isCritical =
+            (hasHunger && stats.hunger < GameConstants.criticalWailHungerThreshold) ||
+            (hasEmotion && stats.friendship < GameConstants.criticalWailFriendshipThreshold)
+        if isCritical {
+            if !hasPlayedCriticalWail {
+                hasPlayedCriticalWail = true
+                _ = world.audio.playSequence(["慟哭.mp3", "慟哭.mp3"], pitch: stats.voicePitch, loop: false)
+            }
+            return
+        }
+        let isRecovered =
+            (!hasHunger || stats.hunger >= GameConstants.criticalWailHungerRearm) &&
+            (!hasEmotion || stats.friendship >= GameConstants.criticalWailFriendshipRearm)
+        if isRecovered && hasPlayedCriticalWail {
+            hasPlayedCriticalWail = false
+        }
+    }
+
     public func pushStateStack(_ st: CharacterState) {
         stateStack.append(st)
     }
@@ -351,6 +372,7 @@ public class CharacterEntity: Identifiable {
             )
         }
 
+        checkCriticalWail(world: world)
         if isInteracting { return }
 
         if state != .dying {
@@ -374,6 +396,8 @@ public class CharacterEntity: Identifiable {
                 stats.hunger = max(0, stats.hunger - (dtMs / 1000.0) * ratePerSec)
             }
         }
+
+        checkCriticalWail(world: world)
 
         // 友達NPC接触チェック（機嫌 +2.5/秒 × 2秒）
         if state != .dying {
@@ -408,7 +432,6 @@ public class CharacterEntity: Identifiable {
         if world.highlightedCharId == id {
             dyingHighlightClearRemainingMs = 3000.0
         }
-        _ = world.audio.playSequence(["慟哭.mp3", "慟哭.mp3"], pitch: stats.voicePitch, loop: false)
         world.applyGriefShock(from: self)
         let cause = (hasHunger && stats.hunger <= 0) ? "starvation" : "despair"
         world.diagnostics.logDeath(character: self, cause: cause, totalDeathCount: world.totalDeathCount)

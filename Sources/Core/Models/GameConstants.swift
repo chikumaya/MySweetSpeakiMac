@@ -167,6 +167,10 @@ public enum GameConstants {
     public static let moodMax: Double = 20.0
     public static let despairThreshold: Double = -49.5
     public static let fearfulThreshold: Double = -31.0
+    public static let criticalWailHungerThreshold: Double = 2.0
+    public static let criticalWailFriendshipThreshold: Double = -48.0
+    public static let criticalWailHungerRearm: Double = 5.0
+    public static let criticalWailFriendshipRearm: Double = -45.0
 
     // 機嫌（好感度の時間微分 d(friendship)/dt）関連定数
     public static let defaultBaselineMood: Double = -0.5

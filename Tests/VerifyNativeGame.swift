@@ -187,9 +187,10 @@ func runAllTests() throws {
         assertTrue(s.stats.friendship <= -49.5, "Slapping must push friendship down past -40 to <= -49.5 (got \(s.stats.friendship))")
         stepWorld(world, seconds: 0.5)
         assertTrue(s.state == .dying, "Despair must transition character to .dying")
+        let wailCount = audio.playedSequences.filter { $0.files == ["慟哭.mp3", "慟哭.mp3"] && $0.loop == false }.count
         assertTrue(
-            audio.playedSequences.contains(where: { $0.files == ["慟哭.mp3", "慟哭.mp3"] && $0.loop == false }),
-            "Despair death must play 慟哭.mp3 TWICE as a non-looping sequence"
+            wailCount == 1,
+            "Slapping below -48 toward despair death must play 慟哭.mp3 x2 EXACTLY ONCE (got \(wailCount))"
         )
 
         // 死亡進行度(黒化演出用)が 0→1 へ進み、完了後に DeathWimple を生成
@@ -198,7 +199,7 @@ func runAllTests() throws {
         stepWorld(world, seconds: 2.0)
         assertTrue(world.items.placedItems.contains(where: { $0.id == "DeathWimple" }), "DeathWimple must spawn after dying")
     }
-    print("✓ [4/21] Fearful drag lock + slap (-2.5*2s) to -50 despair death + 慟哭.mp3 x2 passed")
+    print("✓ [4/21] Fearful drag lock + slap (-2.5*2s) to -50 despair death + 慟哭.mp3 x2 (once at < -48) passed")
 
     // 5. 仲間死亡（DeathWimple）反応で ひきつけ.mp3 ⇄ ヌンデ.mp3 リピート哀悼
     do {
@@ -959,13 +960,14 @@ func runAllTests() throws {
         stepWorld(world, seconds: 55.0)
         assertTrue(world.highlightedCharId == initialId, "Observation target must NOT switch before 60s")
 
-        // 累計61秒で別の生存プレイアブルへ切り替わる
+        // 累計61秒で別の生存プレイアブルへ切り替わる（DeathWimple 孵化の BabySpeaki も正当な生存プレイアブル）
         stepWorld(world, seconds: 6.0)
         guard let rotatedId = world.highlightedCharId else {
             assertTrue(false, "Rotated observation target must not be nil")
             return
         }
-        assertTrue(validIds.contains(rotatedId) && rotatedId != initialId, "Observation target must switch to a different living playable Speaki at 60s (prev=\(initialId), cur=\(rotatedId))")
+        let livingPlayableIds1 = Set(world.characters.filter { $0.kind.isPlayable && $0.state != .dying && !$0.isPendingDeletion }.map(\.id))
+        assertTrue(livingPlayableIds1.contains(rotatedId) && rotatedId != initialId, "Observation target must switch to a different living playable Speaki at 60s (prev=\(initialId), cur=\(rotatedId))")
 
         // 手動選択時はタイマーリセットされ、再び55秒は維持・61秒で切替
         let manualId = (rotatedId == s1.id) ? s2.id : s1.id
@@ -974,7 +976,8 @@ func runAllTests() throws {
         stepWorld(world, seconds: 55.0)
         assertTrue(world.highlightedCharId == manualId, "Manual target must hold for 55s after timer reset")
         stepWorld(world, seconds: 6.0)
-        assertTrue(world.highlightedCharId != manualId && validIds.contains(world.highlightedCharId ?? -1), "Target must rotate away from manual target after 60s")
+        let livingPlayableIds2 = Set(world.characters.filter { $0.kind.isPlayable && $0.state != .dying && !$0.isPendingDeletion }.map(\.id))
+        assertTrue(world.highlightedCharId != manualId && livingPlayableIds2.contains(world.highlightedCharId ?? -1), "Target must rotate away from manual target after 60s")
 
         // ウィンドウを閉じている間は切り替わらない
         let closedId = world.highlightedCharId
@@ -982,9 +985,89 @@ func runAllTests() throws {
         stepWorld(world, seconds: 70.0)
         assertTrue(world.highlightedCharId == closedId, "Observation target must NOT rotate while window is closed")
     }
-    print("✓ [22/22] Observation window 60s random auto-rotation passed")
+    print("✓ [22/23] Observation window 60s random auto-rotation passed")
 
-    print("\n🎉 ALL 22 HEADLESS NATIVE VERIFICATION SUITES PASSED!")
+    // 23. 慟哭.mp3×2 トリガー（死亡時ではなく 空腹度<2 または 好感度<-48 で1回再生・回復再アーム・NPC除外）
+    do {
+        // (a) 空腹度 < 2 で生存中に1回再生され、その後の餓死時には再再生されない
+        do {
+            let (world, audio) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            let s = world.spawnCharacter(kindRaw: "speaki", x: 400, y: 400, friendship: 0.0, hunger: 2.5)!
+            s.state = .idle
+            stepWorld(world, seconds: 1.2) // 0.5/s 減衰 -> 約 1.9 (< 2.0)
+            let wailsBeforeDeath = audio.playedSequences.filter { $0.files == ["慟哭.mp3", "慟哭.mp3"] && $0.loop == false }.count
+            assertTrue(s.state != .dying, "Speaki must still be alive when hunger crosses < 2 (hunger=\(s.stats.hunger))")
+            assertTrue(s.hasPlayedCriticalWail, "hasPlayedCriticalWail must latch when hunger < 2")
+            assertTrue(wailsBeforeDeath == 1, "Hunger < 2 must play 慟哭.mp3 x2 once before death (got \(wailsBeforeDeath))")
+
+            // 餓死完了まで進めても再再生されない
+            stepWorld(world, seconds: 5.0)
+            let wailsAfterDeath = audio.playedSequences.filter { $0.files == ["慟哭.mp3", "慟哭.mp3"] && $0.loop == false }.count
+            assertTrue(s.state == .dying || s.isPendingDeletion || world.characters.isEmpty, "Speaki must starve to death")
+            assertTrue(wailsAfterDeath == 1, "Starvation death must NOT trigger a second 慟哭.mp3 x2 (got \(wailsAfterDeath))")
+        }
+
+        // (b) 空腹度が 5.0 以上へ回復すると再アームされ、再度 < 2 で再生される
+        do {
+            let (world, audio) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            let s = world.spawnCharacter(kindRaw: "speaki", x: 400, y: 400, friendship: 0.0, hunger: 2.2)!
+            stepWorld(world, seconds: 0.6)
+            assertTrue(audio.playedSequences.filter { $0.files == ["慟哭.mp3", "慟哭.mp3"] && $0.loop == false }.count == 1, "First drop < 2 must play once")
+            s.stats.hunger = 10.0
+            stepWorld(world, seconds: 0.1)
+            assertTrue(!s.hasPlayedCriticalWail, "Recovering hunger >= 5 must re-arm critical wail latch")
+            s.stats.hunger = 1.5
+            stepWorld(world, seconds: 0.1)
+            let count = audio.playedSequences.filter { $0.files == ["慟哭.mp3", "慟哭.mp3"] && $0.loop == false }.count
+            assertTrue(count == 2, "Second drop < 2 after recovery must play again (got \(count))")
+        }
+
+        // (c) 好感度 < -48（大人および空腹度なしの BabySpeaki）で生存中に1回再生され、絶望死時には再再生されない
+        do {
+            let (world, audio) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            let s = world.spawnCharacter(kindRaw: "speaki", x: 400, y: 400, friendship: -47.0, hunger: 80.0)!
+            s.state = .idle
+            world.input.handlePointerDown(x: s.pos.x, y: s.pos.y - 20)
+            world.input.handlePointerUp()
+            stepWorld(world, seconds: 0.6) // -47.0 - 2.5*0.6 = -48.5
+            let wailsMid = audio.playedSequences.filter { $0.files == ["慟哭.mp3", "慟哭.mp3"] && $0.loop == false }.count
+            assertTrue(s.state != .dying, "Speaki must still be alive at friendship ~ -48.5 (got \(s.stats.friendship))")
+            assertTrue(s.hasPlayedCriticalWail && wailsMid == 1, "Friendship < -48 must trigger 慟哭.mp3 x2 once before death (got \(wailsMid))")
+
+            stepWorld(world, seconds: 2.0)
+            let wailsEnd = audio.playedSequences.filter { $0.files == ["慟哭.mp3", "慟哭.mp3"] && $0.loop == false }.count
+            assertTrue(s.state == .dying, "Speaki must enter .dying after reaching despair threshold")
+            assertTrue(wailsEnd == 1, "Despair death must NOT trigger a second 慟哭.mp3 x2 (got \(wailsEnd))")
+        }
+        do {
+            let (world, audio) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            let baby = world.spawnCharacter(kindRaw: "baby", x: 400, y: 400, friendship: -47.0, hunger: 0.0)!
+            baby.state = .idle
+            baby.stats.addMoodModifier(source: "slap", ratePerSec: GameConstants.slapMoodRate, durationSec: GameConstants.slapMoodDurationSec, minFriendship: GameConstants.friendshipMin)
+            stepWorld(world, seconds: 0.6)
+            let babyWails = audio.playedSequences.filter { $0.files == ["慟哭.mp3", "慟哭.mp3"] && $0.loop == false }.count
+            assertTrue(baby.state != .dying && baby.hasPlayedCriticalWail && babyWails == 1, "BabySpeaki friendship < -48 must trigger 慟哭.mp3 x2 once before death (got \(babyWails))")
+        }
+
+        // (d) NPC は対象外
+        do {
+            let (world, audio) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            let npc = world.spawnCharacter(kindRaw: "uninse", x: 400, y: 400)!
+            npc.stats.hunger = 0.0
+            npc.stats.friendship = -50.0
+            stepWorld(world, seconds: 1.0)
+            let npcWails = audio.playedSequences.filter { $0.files == ["慟哭.mp3", "慟哭.mp3"] }.count
+            assertTrue(npcWails == 0, "NPC must NEVER trigger critical wail (got \(npcWails))")
+        }
+    }
+    print("✓ [23/23] Critical wail trigger (hunger < 2 / friendship < -48, re-arm, no death replay, NPC excluded) passed")
+
+    print("\n🎉 ALL 23 HEADLESS NATIVE VERIFICATION SUITES PASSED!")
 }
 
 try runAllTests()

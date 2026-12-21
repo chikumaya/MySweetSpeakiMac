@@ -1,0 +1,14 @@
+# Build outputs & app bundle
+MySweetSpeaki.app/
+.build/
+.build-native/
+.swiftpm/
+DerivedData/
+
+# Runtime diagnostics & local logs
+.diagnostics/
+
+# macOS / Editor metadata
+.DS_Store
+*.xcuserstate
+.vscode/

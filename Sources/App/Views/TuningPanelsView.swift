@@ -1,0 +1,716 @@
+import SwiftUI
+import SpeakiCore
+
+/// 統合バランス・設定調整パネル（非モーダル浮動）
+/// 音量・サイズ・重なり制限・おしゃべり・α/β テストパラメータをゲームループを止めずにライブ調整できる。
+private enum PlaytestTuningTab: String, CaseIterable {
+    case general = "基本・音量"
+    case lifecycle = "育成・給餌"
+    case consumption = "消費・NPC"
+    case variety = "反応・ゆらぎ"
+    case death = "死の重み"
+}
+
+struct PlaytestTuningPanelView: View {
+    @ObservedObject var vm: GameViewModel
+    @State private var selectedTab: PlaytestTuningTab = .general
+    @State private var copiedFeedback: Bool = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+                Text("バランス・設定調整")
+                    .font(.headline)
+                Spacer()
+                Button(copiedFeedback ? "コピー済" : "JSONコピー") {
+                    vm.copyPlaytestConfigToClipboard()
+                    copiedFeedback = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                        copiedFeedback = false
+                    }
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+
+                Button(action: { vm.isPlaytestPanelOpen = false }) {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundColor(.secondary)
+                }
+                .buttonStyle(.plain)
+            }
+
+            HStack(spacing: 6) {
+                ForEach(PlaytestPreset.allCases, id: \.rawValue) { preset in
+                    let preview = preset.applied(to: vm.playtestConfig)
+                    let isSelected = preview == vm.playtestConfig
+                    Button(preset.label) {
+                        vm.applyPlaytestPreset(preset)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(isSelected ? .purple : .gray.opacity(0.35))
+                    .foregroundColor(isSelected ? .white : .primary)
+                    .controlSize(.small)
+                }
+                Spacer()
+            }
+
+            Picker("", selection: $selectedTab) {
+                ForEach(PlaytestTuningTab.allCases, id: \.rawValue) { tab in
+                    Text(tab.rawValue).tag(tab)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+
+            Divider()
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    switch selectedTab {
+                    case .general:
+                        generalSection
+                    case .lifecycle:
+                        lifecycleSection
+                    case .consumption:
+                        consumptionSection
+                    case .variety:
+                        varietySection
+                    case .death:
+                        deathSection
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+            .frame(maxHeight: 350)
+        }
+        .padding(14)
+        .frame(width: 400)
+        .background(.regularMaterial)
+        .cornerRadius(14)
+        .overlay(
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(Color.black.opacity(0.12), lineWidth: 1)
+        )
+        .shadow(color: .black.opacity(0.22), radius: 12, x: 0, y: 4)
+    }
+
+    private var generalSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            // 音量（BGM / キャラボイス個別調整）
+            VStack(alignment: .leading, spacing: 6) {
+                Text("音量")
+                    .font(.caption.bold())
+                    .foregroundColor(.secondary)
+
+                HStack(spacing: 8) {
+                    Button(action: { vm.toggleBGMMute() }) {
+                        Image(systemName: vm.isBGMMuted ? "speaker.slash.fill" : "music.note")
+                            .font(.caption)
+                            .frame(width: 18)
+                    }
+                    .buttonStyle(.plain)
+                    Text("BGM")
+                        .font(.caption)
+                        .frame(width: 42, alignment: .leading)
+                    Slider(
+                        value: Binding(
+                            get: { vm.bgmVolume * 100.0 },
+                            set: { vm.setBGMVolume($0 / 100.0) }
+                        ),
+                        in: 0...100,
+                        step: 1
+                    )
+                    .controlSize(.small)
+                    Text("\(Int((vm.bgmVolume * 100).rounded()))%")
+                        .font(.caption.monospacedDigit())
+                        .bold()
+                        .frame(width: 38, alignment: .trailing)
+                }
+
+                HStack(spacing: 8) {
+                    Button(action: { vm.toggleVoiceMute() }) {
+                        Image(systemName: vm.isVoiceMuted ? "speaker.slash.fill" : "waveform")
+                            .font(.caption)
+                            .frame(width: 18)
+                    }
+                    .buttonStyle(.plain)
+                    Text("キャラ")
+                        .font(.caption)
+                        .frame(width: 42, alignment: .leading)
+                    Slider(
+                        value: Binding(
+                            get: { vm.voiceVolume * 100.0 },
+                            set: { vm.setVoiceVolume($0 / 100.0) }
+                        ),
+                        in: 0...100,
+                        step: 1
+                    )
+                    .controlSize(.small)
+                    Text("\(Int((vm.voiceVolume * 100).rounded()))%")
+                        .font(.caption.monospacedDigit())
+                        .bold()
+                        .frame(width: 38, alignment: .trailing)
+                }
+            }
+
+            Divider()
+
+            // 一括サイズ
+            sliderRow(
+                title: "一括サイズ",
+                valueText: "\(Int((vm.globalCharScale * 100).rounded()))%",
+                value: Binding(
+                    get: { vm.globalCharScale * 100.0 },
+                    set: { vm.setAllCharactersScale($0 / 100.0) }
+                ),
+                range: 100...400,
+                step: 5
+            )
+
+            Divider()
+
+            // 重なり制限
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text("重なり制限")
+                        .font(.caption.bold())
+                        .foregroundColor(.secondary)
+                    Spacer()
+                    Button("標準へ") {
+                        vm.applyOverlapPreset(.default)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.mini)
+                }
+
+                HStack(spacing: 6) {
+                    ForEach(OverlapPreset.allCases, id: \.rawValue) { preset in
+                        let isSelected = abs(vm.overlapSettings.minDistanceRatio - preset.settings.minDistanceRatio) < 0.01 &&
+                            abs(vm.overlapSettings.pushStrength - preset.settings.pushStrength) < 0.01
+                        Button(preset.label) {
+                            vm.applyOverlapPreset(preset)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(isSelected ? .blue : .gray.opacity(0.35))
+                        .foregroundColor(isSelected ? .white : .primary)
+                        .controlSize(.mini)
+                    }
+                }
+
+                sliderRow(
+                    title: "最小距離比率",
+                    valueText: "\(Int((vm.overlapSettings.minDistanceRatio * 100).rounded()))%",
+                    value: Binding(
+                        get: { vm.overlapSettings.minDistanceRatio * 100.0 },
+                        set: { val in
+                            var next = vm.overlapSettings
+                            next.minDistanceRatio = val / 100.0
+                            vm.setOverlapSettings(next)
+                        }
+                    ),
+                    range: 0...100,
+                    step: 1
+                )
+
+                sliderRow(
+                    title: "押し出しの強さ",
+                    valueText: "\(Int((vm.overlapSettings.pushStrength * 100).rounded()))%",
+                    value: Binding(
+                        get: { vm.overlapSettings.pushStrength * 100.0 },
+                        set: { val in
+                            var next = vm.overlapSettings
+                            next.pushStrength = val / 100.0
+                            vm.setOverlapSettings(next)
+                        }
+                    ),
+                    range: 5...100,
+                    step: 1
+                )
+
+                sliderRow(
+                    title: "上下の余裕比率",
+                    valueText: "\(Int((vm.overlapSettings.verticalRatio * 100).rounded()))%",
+                    value: Binding(
+                        get: { vm.overlapSettings.verticalRatio * 100.0 },
+                        set: { val in
+                            var next = vm.overlapSettings
+                            next.verticalRatio = val / 100.0
+                            vm.setOverlapSettings(next)
+                        }
+                    ),
+                    range: 30...100,
+                    step: 1
+                )
+            }
+
+            Divider()
+
+            // おしゃべり
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text("おしゃべり")
+                        .font(.caption.bold())
+                        .foregroundColor(.secondary)
+                    Spacer()
+                    Button("標準へ") {
+                        vm.applyChatFreqPreset(.default)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.mini)
+                }
+
+                HStack(spacing: 5) {
+                    ForEach(ChatFreqPreset.allCases, id: \.rawValue) { preset in
+                        let isSelected = abs(vm.chatFrequency - preset.multiplier) < 0.05
+                        Button(preset.label) {
+                            vm.applyChatFreqPreset(preset)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(isSelected ? .pink : .gray.opacity(0.35))
+                        .foregroundColor(isSelected ? .white : .primary)
+                        .controlSize(.mini)
+                    }
+                }
+
+                sliderRow(
+                    title: "おしゃべり発生頻度",
+                    valueText: "\(Int((vm.chatFrequency * 100).rounded()))%",
+                    value: Binding(
+                        get: { vm.chatFrequency * 100.0 },
+                        set: { vm.setChatFrequency($0 / 100.0) }
+                    ),
+                    range: 0...500,
+                    step: 10
+                )
+
+                sliderRow(
+                    title: "おしゃべり機嫌上昇",
+                    valueText: "+\(vm.chatGain)/秒",
+                    value: Binding(
+                        get: { Double(vm.chatGain) },
+                        set: { vm.setChatGain(Int($0.rounded())) }
+                    ),
+                    range: Double(GameConstants.chatGainMin)...Double(GameConstants.chatGainMax),
+                    step: 1
+                )
+
+                Text("※ おしゃべり中断は「叩く」のみ有効。好感度は 機嫌 × ランダム秒 で上昇します。")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
+        }
+    }
+
+    private var lifecycleSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sliderRow(
+                title: "ポーシャー給餌トリガー空腹度",
+                valueText: "\(Int(vm.playtestConfig.feederHungerThreshold.rounded()))%以下",
+                value: Binding(
+                    get: { vm.playtestConfig.feederHungerThreshold },
+                    set: { val in
+                        var next = vm.playtestConfig
+                        next.feederHungerThreshold = val
+                        vm.setPlaytestConfig(next)
+                    }
+                ),
+                range: 5...80,
+                step: 5
+            )
+
+            Toggle("解放状況に関わらず緩和Lvを自由調整", isOn: Binding(
+                get: { vm.playtestConfig.allowUnrestrictedLevelTuning },
+                set: { val in
+                    var next = vm.playtestConfig
+                    next.allowUnrestrictedLevelTuning = val
+                    vm.setPlaytestConfig(next)
+                }
+            ))
+            .font(.caption)
+
+            mitigationLevelRow(
+                id: "hungerDecay",
+                title: "空腹度減少の緩和",
+                unlockedLv: vm.unlockedLevel(for: "hungerDecay"),
+                activeLv: vm.effectiveHungerDecayLv,
+                maxLv: vm.maxTunableLevel(for: "hungerDecay")
+            )
+
+            mitigationLevelRow(
+                id: "affectionDecay",
+                title: "好感度・機嫌減少の緩和",
+                unlockedLv: vm.unlockedLevel(for: "affectionDecay"),
+                activeLv: vm.effectiveAffectionDecayLv,
+                maxLv: vm.maxTunableLevel(for: "affectionDecay")
+            )
+            let mitigatedRate = GameConstants.defaultBaselineMood * (2.0 / (2.0 + Double(max(0, vm.effectiveAffectionDecayLv))))
+            Text(String(format: "既定機嫌: %.2f/秒 → %.2f/秒（空腹度30未満で -1.0/秒 追加）",
+                        GameConstants.defaultBaselineMood,
+                        mitigatedRate))
+                .font(.caption2)
+                .foregroundColor(.secondary)
+
+            mitigationLevelRow(
+                id: "cooldownReduction",
+                title: "アイテムリロード時間短縮",
+                unlockedLv: vm.unlockedLevel(for: "cooldownReduction"),
+                activeLv: vm.effectiveReloadReductionLv,
+                maxLv: vm.maxTunableLevel(for: "cooldownReduction")
+            )
+        }
+    }
+
+    private var consumptionSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sliderRow(
+                title: "永続アイテムの使用回数上限",
+                valueText: vm.playtestConfig.permanentItemMaxUses == 0 ? "無制限" : "\(vm.playtestConfig.permanentItemMaxUses)回",
+                value: Binding(
+                    get: { Double(vm.playtestConfig.permanentItemMaxUses) },
+                    set: { val in
+                        var next = vm.playtestConfig
+                        next.permanentItemMaxUses = Int(val.rounded())
+                        vm.setPlaytestConfig(next)
+                    }
+                ),
+                range: 0...30,
+                step: 1
+            )
+
+            sliderRow(
+                title: "ポーシャーの給餌回数上限",
+                valueText: vm.playtestConfig.feederMaxActions == 0 ? "常駐" : "\(vm.playtestConfig.feederMaxActions)回",
+                value: Binding(
+                    get: { Double(vm.playtestConfig.feederMaxActions) },
+                    set: { val in
+                        var next = vm.playtestConfig
+                        next.feederMaxActions = Int(val.rounded())
+                        vm.setPlaytestConfig(next)
+                    }
+                ),
+                range: 0...20,
+                step: 1
+            )
+
+            sliderRow(
+                title: "ともだちNPCの行動回数上限",
+                valueText: vm.playtestConfig.helperNPCMaxActions == 0 ? "常駐" : "\(vm.playtestConfig.helperNPCMaxActions)回",
+                value: Binding(
+                    get: { Double(vm.playtestConfig.helperNPCMaxActions) },
+                    set: { val in
+                        var next = vm.playtestConfig
+                        next.helperNPCMaxActions = Int(val.rounded())
+                        vm.setPlaytestConfig(next)
+                    }
+                ),
+                range: 0...20,
+                step: 1
+            )
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text("NPC帰宅後の再登場ルール")
+                    .font(.caption)
+                Picker("", selection: Binding(
+                    get: { vm.playtestConfig.npcReturnPolicy },
+                    set: { val in
+                        var next = vm.playtestConfig
+                        next.npcReturnPolicy = val
+                        vm.setPlaytestConfig(next)
+                    }
+                )) {
+                    ForEach(NPCReturnPolicy.allCases, id: \.rawValue) { policy in
+                        Text(policy.label).tag(policy)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+            }
+
+            if vm.playtestConfig.npcReturnPolicy == .autoCooldown {
+                sliderRow(
+                    title: "自動復帰クールダウン",
+                    valueText: "\(Int(vm.playtestConfig.npcReturnCooldownSec.rounded()))秒",
+                    value: Binding(
+                        get: { vm.playtestConfig.npcReturnCooldownSec },
+                        set: { val in
+                            var next = vm.playtestConfig
+                            next.npcReturnCooldownSec = val
+                            vm.setPlaytestConfig(next)
+                        }
+                    ),
+                    range: 5...180,
+                    step: 5
+                )
+            } else if vm.playtestConfig.npcReturnPolicy == .plasticResummon {
+                sliderRow(
+                    title: "再呼出時のプラスチック消費",
+                    valueText: "\(vm.playtestConfig.npcResummonPlasticCost)個",
+                    value: Binding(
+                        get: { Double(vm.playtestConfig.npcResummonPlasticCost) },
+                        set: { val in
+                            var next = vm.playtestConfig
+                            next.npcResummonPlasticCost = Int(val.rounded())
+                            vm.setPlaytestConfig(next)
+                        }
+                    ),
+                    range: 1...5,
+                    step: 1
+                )
+            }
+
+            if !vm.npcCharacters.isEmpty || !vm.npcReturnCooldownSeconds.isEmpty || !vm.npcNeedsPlasticResummon.isEmpty {
+                Divider()
+                Text("NPC稼働・復帰状況")
+                    .font(.caption2.bold())
+                    .foregroundColor(.secondary)
+                ForEach(vm.npcCharacters) { npc in
+                    HStack {
+                        Text(npc.name).font(.caption2)
+                        Spacer()
+                        Text(npc.maxActions > 0 ? "残 \(max(0, npc.maxActions - npc.completedActions))/\(npc.maxActions)" : "常駐")
+                            .font(.caption2.monospacedDigit())
+                            .foregroundColor(.secondary)
+                    }
+                }
+                ForEach(vm.npcReturnCooldownSeconds.keys.sorted(), id: \.self) { key in
+                    if let sec = vm.npcReturnCooldownSeconds[key] {
+                        Text("・\(key): 自動復帰まで \(sec)秒")
+                            .font(.caption2)
+                            .foregroundColor(.orange)
+                    }
+                }
+                ForEach(vm.npcNeedsPlasticResummon.sorted(), id: \.self) { key in
+                    Text("・\(key): ショップから再呼出待ち")
+                        .font(.caption2)
+                        .foregroundColor(.purple)
+                }
+            }
+        }
+    }
+
+    private var varietySection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sliderRow(
+                title: "直近リアクション重複回避数",
+                valueText: vm.playtestConfig.antiRepeatMemory == 0 ? "オフ" : "直近\(vm.playtestConfig.antiRepeatMemory)件回避",
+                value: Binding(
+                    get: { Double(vm.playtestConfig.antiRepeatMemory) },
+                    set: { val in
+                        var next = vm.playtestConfig
+                        next.antiRepeatMemory = Int(val.rounded())
+                        vm.setPlaytestConfig(next)
+                    }
+                ),
+                range: 0...5,
+                step: 1
+            )
+
+            sliderRow(
+                title: "同じアイテムへの飽き時間",
+                valueText: vm.playtestConfig.itemBoredomCooldownSec <= 0 ? "オフ" : "\(Int(vm.playtestConfig.itemBoredomCooldownSec.rounded()))秒",
+                value: Binding(
+                    get: { vm.playtestConfig.itemBoredomCooldownSec },
+                    set: { val in
+                        var next = vm.playtestConfig
+                        next.itemBoredomCooldownSec = val
+                        vm.setPlaytestConfig(next)
+                    }
+                ),
+                range: 0...120,
+                step: 5
+            )
+
+            sliderRow(
+                title: "飽き中の興味減衰率",
+                valueText: "\(Int((vm.playtestConfig.itemBoredomPenalty * 100).rounded()))%",
+                value: Binding(
+                    get: { vm.playtestConfig.itemBoredomPenalty * 100.0 },
+                    set: { val in
+                        var next = vm.playtestConfig
+                        next.itemBoredomPenalty = val / 100.0
+                        vm.setPlaytestConfig(next)
+                    }
+                ),
+                range: 0...100,
+                step: 5
+            )
+
+            sliderRow(
+                title: "散歩中のアイテム興味確率",
+                valueText: "\(Int((vm.playtestConfig.wanderingItemInterestChance * 100).rounded()))%",
+                value: Binding(
+                    get: { vm.playtestConfig.wanderingItemInterestChance * 100.0 },
+                    set: { val in
+                        var next = vm.playtestConfig
+                        next.wanderingItemInterestChance = val / 100.0
+                        vm.setPlaytestConfig(next)
+                    }
+                ),
+                range: 0...80,
+                step: 5
+            )
+
+            sliderRow(
+                title: "アイテム反応距離倍率",
+                valueText: "\(Int((vm.playtestConfig.itemReactionRangeScale * 100).rounded()))%",
+                value: Binding(
+                    get: { vm.playtestConfig.itemReactionRangeScale * 100.0 },
+                    set: { val in
+                        var next = vm.playtestConfig
+                        next.itemReactionRangeScale = val / 100.0
+                        vm.setPlaytestConfig(next)
+                    }
+                ),
+                range: 40...200,
+                step: 10
+            )
+
+            sliderRow(
+                title: "待機時間 (最小)",
+                valueText: String(format: "%.1f秒", vm.playtestConfig.idleWaitMinSec),
+                value: Binding(
+                    get: { vm.playtestConfig.idleWaitMinSec },
+                    set: { val in
+                        var next = vm.playtestConfig
+                        next.idleWaitMinSec = val
+                        if next.idleWaitMaxSec < val { next.idleWaitMaxSec = val }
+                        vm.setPlaytestConfig(next)
+                    }
+                ),
+                range: 0.5...8.0,
+                step: 0.5
+            )
+
+            sliderRow(
+                title: "待機時間 (最大)",
+                valueText: String(format: "%.1f秒", vm.playtestConfig.idleWaitMaxSec),
+                value: Binding(
+                    get: { vm.playtestConfig.idleWaitMaxSec },
+                    set: { val in
+                        var next = vm.playtestConfig
+                        next.idleWaitMaxSec = max(next.idleWaitMinSec, val)
+                        vm.setPlaytestConfig(next)
+                    }
+                ),
+                range: 1.0...15.0,
+                step: 0.5
+            )
+        }
+    }
+
+    private var deathSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Toggle("仲間の死による悲嘆ショック", isOn: Binding(
+                get: { vm.playtestConfig.griefShockEnabled },
+                set: { val in
+                    var next = vm.playtestConfig
+                    next.griefShockEnabled = val
+                    vm.setPlaytestConfig(next)
+                }
+            ))
+            .font(.caption.bold())
+
+            sliderRow(
+                title: "悲嘆ショックの届く範囲",
+                valueText: "\(Int(vm.playtestConfig.griefShockRadius.rounded()))px",
+                value: Binding(
+                    get: { vm.playtestConfig.griefShockRadius },
+                    set: { val in
+                        var next = vm.playtestConfig
+                        next.griefShockRadius = val
+                        vm.setPlaytestConfig(next)
+                    }
+                ),
+                range: 100...2000,
+                step: 50
+            )
+            .disabled(!vm.playtestConfig.griefShockEnabled)
+
+            sliderRow(
+                title: "悲しみ状態の持続時間 (m秒)",
+                valueText: "\(Int(vm.playtestConfig.griefSadDurationSec.rounded()))秒",
+                value: Binding(
+                    get: { vm.playtestConfig.griefSadDurationSec },
+                    set: { val in
+                        var next = vm.playtestConfig
+                        next.griefSadDurationSec = val
+                        vm.setPlaytestConfig(next)
+                    }
+                ),
+                range: 0...60,
+                step: 5
+            )
+            .disabled(!vm.playtestConfig.griefShockEnabled)
+
+            Text(String(format: "効果: 機嫌 -2.5/秒 × %.0f秒（好感度 %.1f、下限 -40）",
+                        vm.playtestConfig.griefSadDurationSec,
+                        GameConstants.allyDeathMoodRate * vm.playtestConfig.griefSadDurationSec))
+                .font(.caption2)
+                .foregroundColor(.secondary)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Color.indigo.opacity(0.08))
+                .cornerRadius(6)
+
+            HStack {
+                Text("累計お別れ数:")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                Spacer()
+                Text("\(vm.totalDeathCount)人")
+                    .font(.caption.monospacedDigit().bold())
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 5)
+            .background(Color.black.opacity(0.06))
+            .cornerRadius(6)
+        }
+    }
+
+    private func mitigationLevelRow(id: String, title: String, unlockedLv: Int, activeLv: Int, maxLv: Int) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text(title).font(.caption)
+                Spacer()
+                Text("適用 Lv.\(activeLv) / 解放 Lv.\(unlockedLv)")
+                    .font(.caption2.monospacedDigit().bold())
+                    .foregroundColor(activeLv != unlockedLv ? .purple : .primary)
+            }
+            if maxLv > 0 {
+                Slider(
+                    value: Binding(
+                        get: { Double(activeLv) },
+                        set: { val in
+                            vm.setActiveMitigationLevel(id: id, level: Int(val.rounded()))
+                        }
+                    ),
+                    in: 0...Double(maxLv),
+                    step: 1
+                )
+                .controlSize(.small)
+            } else {
+                Text("未解放（自由調整オフ）")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
+        }
+    }
+
+    private func sliderRow(
+        title: String,
+        valueText: String,
+        value: Binding<Double>,
+        range: ClosedRange<Double>,
+        step: Double
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text(title).font(.caption)
+                Spacer()
+                Text(valueText).font(.caption.monospacedDigit()).bold()
+            }
+            Slider(value: value, in: range, step: step)
+                .controlSize(.small)
+        }
+    }
+}

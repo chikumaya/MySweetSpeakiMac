@@ -1,0 +1,3264 @@
+{
+  "assets": {
+    "speaki": {
+      "mood": {
+        "normal": {
+          "idle": [
+            {
+              "imagefile": "speaki_normal_idle_1.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "pulse"
+            },
+            {
+              "imagefile": "speaki_normal_idle_2.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "speaki_normal_idle_1.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "speaki_normal_idle_2.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "stretch"
+            },
+            {
+              "imagefile": "speaki_normal_idle_3.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "pulse"
+            },
+            {
+              "imagefile": "speaki_normal_idle_4.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "speaki_normal_idle_3.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "speaki_normal_idle_4.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "pulse"
+            },
+            {
+              "imagefile": "speaki_normal_idle_5.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "stretch"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "speaki_normal_walking_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "speaki_normal_walking_3.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "speaki_normal_walking_2.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "pulse"
+            },
+            {
+              "imagefile": "speaki_normal_walking_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "pulse"
+            },
+            {
+              "imagefile": "speaki_normal_walking_2.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "none"
+            },
+            {
+              "imagefile": "speaki_normal_walking_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "stretch"
+            },
+            {
+              "imagefile": "speaki_normal_walking_2.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "speaki_normal_walking_3.png",
+              "soundfile": "チョワヨ2.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "pulse"
+            },
+            {
+              "imagefile": "speaki_normal_walking_4.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "stretch"
+            }
+          ]
+        },
+        "happy": {
+          "idle": [
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖｰﾁｮﾜﾖｰ",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "speaki_happy_idle_2.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖｰﾁｮﾜﾖｰ",
+              "movePattern": "fast_swing"
+            },
+            {
+              "imagefile": "speaki_happy_idle_3.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "speaki_happy_idle_4.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "pulse"
+            },
+            {
+              "imagefile": "speaki_happy_idle_5.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "fast_swing"
+            },
+            {
+              "imagefile": "speaki_happy_idle_6.png",
+              "soundfile": "チョワヨチョワヨスンバコッチチョワヨ.mp3",
+              "text": "ｽﾝﾊﾞｺｯﾁﾁｮﾜﾖｰ",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖｰﾁｮﾜﾖｰ",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "speaki_happy_idle_2.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖｰﾁｮﾜﾖｰ",
+              "movePattern": "fast_swing"
+            },
+            {
+              "imagefile": "speaki_happy_idle_3.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "speaki_happy_idle_4.png",
+              "soundfile": "チョワヨ2.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "pulse"
+            },
+            {
+              "imagefile": "speaki_happy_idle_5.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "pulse"
+            },
+            {
+              "imagefile": "speaki_happy_idle_6.png",
+              "soundfile": "チョワヨチョワヨスンバコッチチョワヨ.mp3",
+              "text": "ｽﾝﾊﾞｺｯﾁﾁｮﾜﾖｰ",
+              "movePattern": "stretch"
+            },
+            {
+              "imagefile": "speaki_happy_idle_7.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖｰ",
+              "movePattern": "bounce"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "speaki_happy_walking_1.png",
+              "soundfile": "チョワヨチョワヨウェガレジチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖｰﾁｮﾜﾖｰ",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "speaki_happy_walking_2.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖｰﾁｮﾜﾖｰ",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "speaki_happy_walking_3.png",
+              "soundfile": "チョワヨチョワヨスンバコッチチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖｰﾁｮﾜﾖｰ",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "speaki_happy_walking_4.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "speaki_happy_walking_5.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "pulse"
+            },
+            {
+              "imagefile": "speaki_happy_walking_1.png",
+              "soundfile": "チョワヨチョワヨウェガレジチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖｰﾁｮﾜﾖｰ",
+              "movePattern": "pulse"
+            },
+            {
+              "imagefile": "speaki_happy_walking_2.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖｰﾁｮﾜﾖｰ",
+              "movePattern": "pulse"
+            },
+            {
+              "imagefile": "speaki_happy_walking_3.png",
+              "soundfile": "チョワヨチョワヨスンバコッチチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖｰﾁｮﾜﾖｰ",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_happy_walking_4.png",
+              "soundfile": "チョワヨ2.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "fast_swing"
+            },
+            {
+              "imagefile": "speaki_happy_walking_5.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "swing"
+            }
+          ],
+          "giftwait": [
+            {
+              "imagefile": "speaki_happy_giftwait.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!!!!!",
+              "movePattern": "none"
+            }
+          ]
+        },
+        "sad": {
+          "idle": [
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "完全詠唱.mp3",
+              "text": "完全詠唱",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_2.png",
+              "soundfile": "デルジバゼヨ.mp3",
+              "text": "ﾃﾞﾙｼﾞﾊﾞｾﾞﾖ!",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_3.png",
+              "soundfile": "ウアアスピキデルジバゼヨ.mp3",
+              "text": "ｳｱｱ!ｽﾋﾟｷﾃﾞﾙｼﾞﾊﾞｾﾞﾖ!",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_4.png",
+              "soundfile": "スピキヲイジメヌンデ.mp3",
+              "text": "ｽﾋﾟｷｦｲｼﾞﾒﾇﾝﾃﾞ...",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_5.png",
+              "soundfile": "ひきつけ.mp3",
+              "text": "ﾋｯｸ…ﾋｯｸ…",
+              "movePattern": "twitch"
+            },
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "完全詠唱.mp3",
+              "text": "完全詠唱",
+              "movePattern": "twitch"
+            },
+            {
+              "imagefile": "speaki_sad_idle_2.png",
+              "soundfile": "デルジバゼヨ.mp3",
+              "text": "ﾃﾞﾙｼﾞﾊﾞｾﾞﾖ!",
+              "movePattern": "vibrate"
+            },
+            {
+              "imagefile": "speaki_sad_idle_3.png",
+              "soundfile": "ウアアスピキデルジバゼヨ.mp3",
+              "text": "ｳｱｱ!ｽﾋﾟｷﾃﾞﾙｼﾞﾊﾞｾﾞﾖ!",
+              "movePattern": "vibrate"
+            },
+            {
+              "imagefile": "speaki_sad_idle_4.png",
+              "soundfile": "本場スピキ叩きpp.mp3",
+              "text": "ｽﾋﾟｷｦｲｼﾞﾒﾇﾝﾃﾞ...",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_5.png",
+              "soundfile": "ひきつけ.mp3",
+              "text": "ﾋｯｸ…ﾋｯｸ…",
+              "movePattern": "twitch"
+            },
+            {
+              "imagefile": "speaki_sad_idle_6.png",
+              "soundfile": "デルジバゼヨ.mp3",
+              "text": "ﾃﾞﾙｼﾞﾊﾞｾﾞﾖ!",
+              "movePattern": "vibrate"
+            },
+            {
+              "imagefile": "speaki_sad_idle_7.png",
+              "soundfile": "ウアアスピキデルジバゼヨ.mp3",
+              "text": "ｳｱｱ!ｽﾋﾟｷﾃﾞﾙｼﾞﾊﾞｾﾞﾖ!",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_8.png",
+              "soundfile": "ひきつけ.mp3",
+              "text": "ﾋｯｸ…ﾋｯｸ…",
+              "movePattern": "twitch"
+            },
+            {
+              "imagefile": "speaki_sad_idle_6.png",
+              "soundfile": "ひきつけ.mp3",
+              "text": "ﾋｯｸ…ﾋｯｸ…",
+              "movePattern": "twitch"
+            },
+            {
+              "imagefile": "speaki_sad_idle_9.png",
+              "soundfile": "スピキヲイジメヌンデ.mp3",
+              "text": "ｽﾋﾟｷｦｲｼﾞﾒﾇﾝﾃﾞ...",
+              "movePattern": "shake"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "speaki_sad_walking_1.png",
+              "soundfile": "スピキヲイジメヌンデ.mp3",
+              "text": "ｽﾋﾟｷｦｲｼﾞﾒﾇﾝﾃﾞ...",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_walking_2.png",
+              "soundfile": "アーウ.mp3",
+              "text": "ｱｰｳ",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_walking_3.png",
+              "soundfile": "本場スピキ叩き.mp3",
+              "text": "ﾃﾞﾙｼﾞﾊﾞｾﾞﾖ!",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_walking_1.png",
+              "soundfile": "スピキヲイジメヌンデ.mp3",
+              "text": "ｽﾋﾟｷｦｲｼﾞﾒﾇﾝﾃﾞ...",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_walking_2.png",
+              "soundfile": "ネルニドチャガヌ.mp3",
+              "text": "ｱｰｳ",
+              "movePattern": "vibrate"
+            },
+            {
+              "imagefile": "speaki_sad_walking_3.png",
+              "soundfile": "スピキヲトンゴエヨ.mp3",
+              "text": "ｱｰｳ",
+              "movePattern": "vibrate"
+            },
+            {
+              "imagefile": "speaki_sad_walking_4.png",
+              "soundfile": "スピキヲイジメヌンデ.mp3",
+              "text": "ｽﾋﾟｷｦｲｼﾞﾒﾇﾝﾃﾞ...",
+              "movePattern": "vibrate"
+            },
+            {
+              "imagefile": "speaki_sad_walking_5.png",
+              "soundfile": "ネルリタタセヨ.mp3",
+              "text": "ｱｰｳ",
+              "movePattern": "twitch"
+            },
+            {
+              "imagefile": "speaki_sad_walking_2.png",
+              "soundfile": "ひきつけ.mp3",
+              "text": "ﾋｯｸ…ﾋｯ……",
+              "movePattern": "twitch"
+            },
+            {
+              "imagefile": "speaki_sad_walking_4.png",
+              "soundfile": "アーウ.mp3",
+              "text": "ｱｰｳ",
+              "movePattern": "vibrate"
+            },
+            {
+              "imagefile": "speaki_sad_walking_1.png",
+              "soundfile": "ひきつけ.mp3",
+              "text": "ﾋｯｸ…",
+              "movePattern": "twitch"
+            }
+          ]
+        }
+      },
+      "performance": {
+        "ITEM": {
+          "ToyPumpkin": [
+            {
+              "imagefile": "speaki_action_toypumpkin.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖｰﾁｮﾜﾖｰ",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖｰﾁｮﾜﾖｰ",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_happy_idle_2.png",
+              "soundfile": "ホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖｰﾁｮﾜﾖｰ",
+              "movePattern": "fast_swing"
+            },
+            {
+              "imagefile": "speaki_happy_idle_3.png",
+              "soundfile": "本場スピキくすぐり.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "fast_swing"
+            },
+            {
+              "imagefile": "speaki_happy_idle_4.png",
+              "soundfile": "チョンチュドーン.mp3",
+              "text": "ﾁｮﾝﾁｭﾄﾞｰﾝ!",
+              "movePattern": "dance"
+            },
+            {
+              "imagefile": "speaki_action_toypumpkin.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖｰﾁｮﾜﾖｰ",
+              "movePattern": "bounce"
+            }
+          ],
+          "Wimple": [
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖｰﾁｮﾜﾖｰ",
+              "movePattern": "bounce"
+            }
+          ],
+          "DeathWimple": [
+            {
+              "imagefile": "speaki_sad_idle_5.png",
+              "soundfile": "ひきつけ.mp3",
+              "soundSequence": [
+                "ひきつけ.mp3",
+                "ヌンデ.mp3"
+              ],
+              "loopSound": true,
+              "actionDuration": 10000,
+              "text": "ﾋｯｸ…ﾋｯｸ…",
+              "movePattern": "shake"
+            }
+          ],
+          "Candy": [
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "チョワヨ2.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "pulse"
+            },
+            {
+              "imagefile": "speaki_happy_idle_2.png",
+              "soundfile": "もぐもぐ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "swing"
+            }
+          ],
+          "Mocaron": [
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "チョワヨ2.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "pulse"
+            },
+            {
+              "imagefile": "speaki_happy_idle_2.png",
+              "soundfile": "ドグンジマッチャブセーヤ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            }
+          ],
+          "AnimalCan": [
+            {
+              "imagefile": "コミー.png",
+              "soundfile": "これを食べて眠気を覚ますにゃん.mp3",
+              "text": "これを食べて眠気を覚ますにゃん",
+              "movePattern": "swing"
+            }
+          ],
+          "Shionmelone": [
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "ウアア.mp3",
+              "text": "ｳｱｱ!",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_2.png",
+              "soundfile": "ウアア.mp3",
+              "text": "ｳｱｱ!",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_3.png",
+              "soundfile": "ウアア.mp3",
+              "text": "ｳｱｱ!",
+              "movePattern": "lean"
+            },
+            {
+              "imagefile": "speaki_sad_idle_4.png",
+              "soundfile": "ウアア.mp3",
+              "text": "ｳｱｱ!",
+              "movePattern": "lean"
+            },
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "ウアア.mp3",
+              "text": "ｳｱｱ!",
+              "movePattern": "vibrate"
+            }
+          ],
+          "LeviDriver": [
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "ウアア.mp3",
+              "text": "ｳｱｱ!",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_2.png",
+              "soundfile": "ウアア.mp3",
+              "text": "ｳｱｱ!",
+              "movePattern": "lean"
+            },
+            {
+              "imagefile": "speaki_sad_idle_3.png",
+              "soundfile": "スピキチャリゼヨ.mp3",
+              "text": "ｳｱｱ!",
+              "movePattern": "lean"
+            },
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "スピキチャリゼヨ.mp3",
+              "text": "ｳｱｱ!",
+              "movePattern": "vibrate"
+            }
+          ],
+          "BrokenHobagi": [
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "アーウ.mp3",
+              "text": "慟哭",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_3.png",
+              "soundfile": "アーウ.mp3",
+              "text": "慟哭",
+              "movePattern": "vibrate"
+            },
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "ウアア.mp3",
+              "text": "慟哭",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_3.png",
+              "soundfile": "ウアア.mp3",
+              "text": "慟哭",
+              "movePattern": "vibrate"
+            },
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "ウアアスピキデルジバゼヨ.mp3",
+              "text": "慟哭",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_3.png",
+              "soundfile": "ウアアスピキデルジバゼヨ.mp3",
+              "text": "慟哭",
+              "movePattern": "vibrate"
+            },
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "スピキヲイジメヌンデ.mp3",
+              "text": "慟哭",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_3.png",
+              "soundfile": "スピキヲイジメヌンデ.mp3",
+              "text": "慟哭",
+              "movePattern": "vibrate"
+            },
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "デルジバゼヨ.mp3",
+              "text": "慟哭",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_3.png",
+              "soundfile": "デルジバゼヨ.mp3",
+              "text": "慟哭",
+              "movePattern": "vibrate"
+            },
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "ヌンデ.mp3",
+              "text": "慟哭",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_3.png",
+              "soundfile": "ヌンデ.mp3",
+              "text": "慟哭",
+              "movePattern": "vibrate"
+            },
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "ひきつけ.mp3",
+              "text": "慟哭",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_3.png",
+              "soundfile": "ひきつけ.mp3",
+              "text": "慟哭",
+              "movePattern": "vibrate"
+            },
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "本場スピキ撫で.mp3",
+              "text": "慟哭",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_3.png",
+              "soundfile": "本場スピキ撫で.mp3",
+              "text": "慟哭",
+              "movePattern": "vibrate"
+            },
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "本場スピキくすぐり.mp3",
+              "text": "慟哭",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_3.png",
+              "soundfile": "本場スピキくすぐり.mp3",
+              "text": "慟哭",
+              "movePattern": "vibrate"
+            },
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "本場スピキ叩き.mp3",
+              "text": "慟哭",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_3.png",
+              "soundfile": "本場スピキ叩き.mp3",
+              "text": "慟哭",
+              "movePattern": "vibrate"
+            },
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "本場スピキ叩きpp.mp3",
+              "text": "慟哭",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_3.png",
+              "soundfile": "本場スピキ叩きpp.mp3",
+              "text": "慟哭",
+              "movePattern": "vibrate"
+            }
+          ],
+          "Poteto": [
+            {
+              "imagefile": "speaki_item_poteto.png",
+              "soundfile": "本場スピキ撫で.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_item_poteto.png",
+              "soundfile": "もぐもぐ2.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "fast_swing"
+            }
+          ],
+          "NPC_action_HobagiSpeaki": [
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖｰﾁｮﾜﾖｰ",
+              "movePattern": "lean"
+            }
+          ],
+          "NPC_action_ChickenSpeaki": [
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "スピキチャリゼヨ.mp3",
+              "text": "ｳｱｱ!",
+              "movePattern": "lean"
+            }
+          ],
+          "NPC_action_SheepSpeaki": [
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "スピキチャリゼヨ.mp3",
+              "text": "ｳｱｱ!",
+              "movePattern": "lean"
+            }
+          ],
+          "NPC_action_PoemerVivi": [
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "lean"
+            }
+          ],
+          "NPC_action_Uninse": [
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            }
+          ],
+          "StrangeRecord1": [
+            {
+              "imagefile": "action_strangerecord_1.gif",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "none"
+            }
+          ],
+          "StrangeRecord2": [
+            {
+              "imagefile": "action_strangerecord_1.gif",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "none"
+            }
+          ],
+          "missing": [
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "スピキガドコジャ.mp3",
+              "text": "ｱｰｰｳ...",
+              "movePattern": "bounce"
+            }
+          ],
+          "generic": [
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_happy_idle_2.png",
+              "soundfile": "チョワヨ2.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_happy_idle_3.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            }
+          ]
+        },
+        "action": {
+          "dance": [
+            {
+              "imagefile": "speaki_normal_idle_1.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "dance"
+            },
+            {
+              "imagefile": "speaki_normal_idle_2.png",
+              "soundfile": "チョワヨチョワヨスンバコッチチョワヨ.mp3",
+              "text": "ｽﾝﾊﾞｺｯﾁﾁｮﾜﾖｰ!",
+              "movePattern": "dance"
+            }
+          ],
+          "hop": [
+            {
+              "imagefile": "speaki_normal_idle_1.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "hop"
+            },
+            {
+              "imagefile": "speaki_normal_idle_2.png",
+              "soundfile": "チョワヨチョワヨスンバコッチチョワヨ.mp3",
+              "text": "ｽﾝﾊﾞｺｯﾁﾁｮﾜﾖｰ!",
+              "movePattern": "hop"
+            }
+          ],
+          "jump": [
+            {
+              "imagefile": "speaki_normal_idle_1.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "jump"
+            },
+            {
+              "imagefile": "speaki_normal_idle_2.png",
+              "soundfile": "チョワヨチョワヨスンバコッチチョワヨ.mp3",
+              "text": "ｽﾝﾊﾞｺｯﾁﾁｮﾜﾖｰ!",
+              "movePattern": "jump"
+            }
+          ],
+          "feed": [
+            {
+              "imagefile": "speaki_performance_feed.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "swing"
+            }
+          ],
+          "givecandy1": [
+            {
+              "imagefile": "speaki_performance_givecandy1.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            }
+          ],
+          "givecandy1_2": [
+            {
+              "imagefile": "speaki_normal_idle_1.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "bounce"
+            }
+          ],
+          "givecandy2": [
+            {
+              "imagefile": "speaki_performance_givecandy2.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            }
+          ],
+          "givecandy3": [
+            {
+              "imagefile": "speaki_performance_givecandy3.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            }
+          ]
+        },
+        "happy": {
+          "idle": [
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            }
+          ],
+          "giftreaction": [
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "本場スピキくすぐり.mp3",
+              "text": "(ｽﾋﾟｷはとっても満足げだ)",
+              "movePattern": "swing"
+            }
+          ]
+        },
+        "normal": {
+          "idle": [
+            {
+              "imagefile": "speaki_normal_idle_1.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ?",
+              "movePattern": "bounce"
+            }
+          ],
+          "surprised": [
+            {
+              "imagefile": "speaki_normal_idle_2.png",
+              "soundfile": "アーウ.mp3",
+              "text": "ｱｰｳ!",
+              "movePattern": "bounce"
+            }
+          ]
+        },
+        "sad": {
+          "idle": [
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "アーウ.mp3",
+              "text": "ｱｰｰｳ...",
+              "movePattern": "bounce"
+            }
+          ],
+          "surprised": [
+            {
+              "imagefile": "speaki_sad_surprised_1.png",
+              "soundfile": "ウアア.mp3",
+              "text": "ｳｱｱｯ!",
+              "movePattern": "shake"
+            }
+          ],
+          "gifttimeout": [
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "スピキヲイジメヌンデ.mp3",
+              "text": "ｽﾋﾟｷｦｲｼﾞﾒﾇﾝﾃﾞ……",
+              "movePattern": "shake"
+            }
+          ]
+        }
+      }
+    },
+    "child": {
+      "mood": {
+        "normal": {
+          "idle": [
+            {
+              "imagefile": "speaki_normal_idle_1.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "speaki_normal_idle_2.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "fast_swing"
+            },
+            {
+              "imagefile": "speaki_normal_idle_1.png",
+              "soundfile": "チョワヨチョワヨウェガレジチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "speaki_normal_idle_2.png",
+              "soundfile": "チョワヨチョワヨスンバコッチチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "speaki_normal_idle_3.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "speaki_normal_idle_4.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "pulse"
+            },
+            {
+              "imagefile": "speaki_normal_idle_5.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "stretch"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "speaki_normal_walking_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_normal_walking_1.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_normal_walking_2.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_normal_walking_3.png",
+              "soundfile": "チョワヨ2.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "speaki_normal_walking_4.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "bounce"
+            }
+          ]
+        },
+        "happy": {
+          "idle": [
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "チョワヨチョワヨウェガレジチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "チョワヨチョワヨスンバコッチチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_happy_idle_7.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖｰ",
+              "movePattern": "bounce"
+            }
+          ],
+          "giftreaction": [
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "本場スピキくすぐり.mp3",
+              "text": "(ｽﾋﾟｷはとっても満足げだ)",
+              "movePattern": "swing"
+            }
+          ]
+        },
+        "sad": {
+          "idle": [
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "アーウ.mp3",
+              "text": "ｱｰｰｳ...",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_2.png",
+              "soundfile": "アーウ.mp3",
+              "text": "ｳｱｱ!",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_3.png",
+              "soundfile": "赤ちゃん泣き.mp3",
+              "text": "ｱｰｰｳ...",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_4.png",
+              "soundfile": "ヌンデ.mp3",
+              "text": "ﾇﾝﾃﾞ...",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_6.png",
+              "soundfile": "アーウ.mp3",
+              "text": "ｳｱｱ!",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_7.png",
+              "soundfile": "ひきつけ.mp3",
+              "text": "ﾋｯｸ…ﾋｯｸ…",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_8.png",
+              "soundfile": "赤ちゃん泣き.mp3",
+              "text": "ｱｰｰｳ...",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_9.png",
+              "soundfile": "ヌンデ.mp3",
+              "text": "ﾇﾝﾃﾞ...",
+              "movePattern": "shake"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "アーウ.mp3",
+              "text": "ｱｰｰｳ...",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_2.png",
+              "soundfile": "アーウ.mp3",
+              "text": "ｳｱｱ!",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_3.png",
+              "soundfile": "赤ちゃん泣き.mp3",
+              "text": "ｱｰｰｳ...",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_idle_4.png",
+              "soundfile": "ヌンデ.mp3",
+              "text": "ﾇﾝﾃﾞ...",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_walking_4.png",
+              "soundfile": "アーウ.mp3",
+              "text": "ｱｰｰｳ...",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_walking_5.png",
+              "soundfile": "ひきつけ.mp3",
+              "text": "ﾋｯｸ…",
+              "movePattern": "shake"
+            }
+          ],
+          "surprised": [
+            {
+              "imagefile": "speaki_sad_surprised_1.png",
+              "soundfile": "ウアア.mp3",
+              "text": "ｳｱｱｯ!",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "speaki_sad_surprised_2.png",
+              "soundfile": "ウアア.mp3",
+              "text": "ｳｱｱｯ!",
+              "movePattern": "shake"
+            }
+          ],
+          "gifttimeout": [
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "スピキヲイジメヌンデ.mp3",
+              "text": "ｽﾋﾟｷｦｲｼﾞﾒﾇﾝﾃﾞ……",
+              "movePattern": "shake"
+            }
+          ]
+        }
+      },
+      "performance": {
+        "normal": {
+          "idle": [
+            {
+              "imagefile": "speaki_normal_idle_1.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ﾋﾟｷ!",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "speaki_normal_idle_2.png",
+              "soundfile": "アーウ.mp3",
+              "text": "ｱｰｳ!",
+              "movePattern": "swing"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "speaki_normal_walking_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            }
+          ],
+          "surprised": [
+            {
+              "imagefile": "speaki_normal_idle_2.png",
+              "soundfile": "アーウ.mp3",
+              "text": "ｱｰｳ！？",
+              "movePattern": "bounce"
+            }
+          ]
+        },
+        "happy": {
+          "dance": [
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾋﾟｷﾋﾟｷ!",
+              "movePattern": "dance"
+            }
+          ],
+          "jump": [
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾋﾟｷﾋﾟｷ!",
+              "movePattern": "jump"
+            }
+          ],
+          "feed": [
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "スピキ.mp3",
+              "text": "あーん!",
+              "movePattern": "swing"
+            }
+          ]
+        },
+        "sad": {
+          "idle": [
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "アーウ.mp3",
+              "text": "ｱｰｰｳ...",
+              "movePattern": "shake"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "speaki_sad_walking_2.png",
+              "soundfile": "アーウ.mp3",
+              "text": "ｱｰｳ...",
+              "movePattern": "shake"
+            }
+          ],
+          "surprised": [
+            {
+              "imagefile": "speaki_sad_surprised_1.png",
+              "soundfile": "ウアア.mp3",
+              "text": "ｳｱｱｯ！",
+              "movePattern": "shake"
+            }
+          ]
+        },
+        "ITEM": {
+          "ToyPumpkin": [
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            }
+          ],
+          "DeathWimple": [
+            {
+              "imagefile": "speaki_sad_idle_5.png",
+              "soundfile": "ひきつけ.mp3",
+              "soundSequence": [
+                "ひきつけ.mp3",
+                "ヌンデ.mp3"
+              ],
+              "loopSound": true,
+              "actionDuration": 10000,
+              "text": "…………",
+              "movePattern": "shake"
+            }
+          ],
+          "Candy": [
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "swing"
+            }
+          ],
+          "Mocaron": [
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            }
+          ],
+          "AnimalCan": [
+            {
+              "imagefile": "コミー.png",
+              "soundfile": "これを食べて眠気を覚ますにゃん.mp3",
+              "text": "これを食べて眠気を覚ますにゃん",
+              "movePattern": "swing"
+            }
+          ],
+          "Shionmelone": [
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "ウアア.mp3",
+              "text": "ｳｱｱ!",
+              "movePattern": "bounce"
+            }
+          ],
+          "LeviDriver": [
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "ウアア.mp3",
+              "text": "ｳｱｱ!",
+              "movePattern": "bounce"
+            }
+          ],
+          "BrokenHobagi": [
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "アーウ.mp3",
+              "text": "慟哭",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "ウアア.mp3",
+              "text": "慟哭",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "ウアアスピキデルジバゼヨ.mp3",
+              "text": "慟哭",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "スピキヲイジメヌンデ.mp3",
+              "text": "慟哭",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "デルジバゼヨ.mp3",
+              "text": "慟哭",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "ヌンデ.mp3",
+              "text": "慟哭",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "ひきつけ.mp3",
+              "text": "慟哭",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "本場スピキ撫で.mp3",
+              "text": "慟哭",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "本場スピキくすぐり.mp3",
+              "text": "慟哭",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "本場スピキ叩き.mp3",
+              "text": "慟哭",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "本場スピキ叩きpp.mp3",
+              "text": "慟哭",
+              "movePattern": "bounce"
+            }
+          ],
+          "Poteto": [
+            {
+              "imagefile": "speaki_item_poteto.png",
+              "soundfile": "本場スピキ撫で.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            }
+          ],
+          "missing": [
+            {
+              "imagefile": "speaki_sad_idle_1.png",
+              "soundfile": "スピキガドコジャ.mp3",
+              "text": "ｱｰｰｳ...",
+              "movePattern": "shake"
+            }
+          ],
+          "generic": [
+            {
+              "imagefile": "speaki_happy_idle_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            }
+          ]
+        }
+      }
+    },
+    "baby": {
+      "mood": {
+        "normal": {
+          "idle": [
+            {
+              "imagefile": "baby_normal_idle_1.png",
+              "soundfile": "赤ピキ.mp3",
+              "text": "ﾋﾟｷ!",
+              "movePattern": "none"
+            },
+            {
+              "imagefile": "baby_normal_idle_1.png",
+              "soundfile": "赤アーウ.mp3",
+              "text": "ｱｰｳ…",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "baby_normal_idle_1.png",
+              "soundfile": "無音08.mp3",
+              "text": "……",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "baby_normal_idle_1.png",
+              "soundfile": "無音08.mp3",
+              "text": "……",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "baby_normal_idle_2.png",
+              "soundfile": "赤ピキ.mp3",
+              "text": "ﾋﾟｷ!",
+              "movePattern": "none"
+            },
+            {
+              "imagefile": "baby_normal_idle_3.png",
+              "soundfile": "赤アーウ.mp3",
+              "text": "ｱｰｳ…",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "baby_normal_idle_4.png",
+              "soundfile": "赤ピキ.mp3",
+              "text": "ﾋﾟｷ!",
+              "movePattern": "none"
+            },
+            {
+              "imagefile": "baby_normal_idle_5.png",
+              "soundfile": "無音08.mp3",
+              "text": "……",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "baby_normal_idle_6.png",
+              "soundfile": "赤ピキ.mp3",
+              "text": "ﾋﾟｷ!",
+              "movePattern": "none"
+            },
+            {
+              "imagefile": "baby_normal_idle_7.png",
+              "soundfile": "赤アーウ.mp3",
+              "text": "ｱｰｳ…",
+              "movePattern": "bounce"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "baby_normal_idle_1.png",
+              "soundfile": "赤チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "none"
+            },
+            {
+              "imagefile": "baby_normal_idle_2.png",
+              "soundfile": "赤チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "baby_normal_idle_3.png",
+              "soundfile": "赤ピキ.mp3",
+              "text": "ﾋﾟｷ!",
+              "movePattern": "none"
+            },
+            {
+              "imagefile": "baby_normal_idle_4.png",
+              "soundfile": "赤アーウ.mp3",
+              "text": "ｱｰｳ!",
+              "movePattern": "bounce"
+            }
+          ]
+        },
+        "happy": {
+          "idle": [
+            {
+              "imagefile": "baby_happy_idle_1.png",
+              "soundfile": "赤チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "none"
+            },
+            {
+              "imagefile": "baby_happy_idle_1.png",
+              "soundfile": "赤チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "baby_happy_idle_1.png",
+              "soundfile": "無音08.mp3",
+              "text": "……",
+              "movePattern": "none"
+            },
+            {
+              "imagefile": "baby_happy_idle_1.png",
+              "soundfile": "無音08.mp3",
+              "text": "……",
+              "movePattern": "none"
+            },
+            {
+              "imagefile": "baby_happy_idle_2.png",
+              "soundfile": "赤チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "baby_happy_idle_3.png",
+              "soundfile": "赤ピキ.mp3",
+              "text": "ﾋﾟｷ!",
+              "movePattern": "none"
+            },
+            {
+              "imagefile": "baby_happy_idle_4.png",
+              "soundfile": "赤チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "baby_happy_idle_1.png",
+              "soundfile": "赤チョワヨ.mp3",
+              "text": "…ﾜﾖ!",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "baby_happy_idle_2.png",
+              "soundfile": "赤チョワヨ.mp3",
+              "text": "…ﾜﾖ!",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "baby_happy_idle_3.png",
+              "soundfile": "赤ピキ.mp3",
+              "text": "ﾋﾟｷ!",
+              "movePattern": "none"
+            }
+          ]
+        },
+        "sad": {
+          "idle": [
+            {
+              "imagefile": "baby_normal_idle_1.png",
+              "soundfile": "赤アーウ.mp3",
+              "text": "ｳｱｱｱｱﾝ!!",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "baby_sad_idle_1.png",
+              "soundfile": "赤アーウ.mp3",
+              "text": "ｳｱｱｱｱﾝ!!",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "baby_sad_idle_2.png",
+              "soundfile": "赤ちゃん泣き.mp3",
+              "text": "ｳｱｱｱｱﾝ!!",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "baby_sad_idle_3.png",
+              "soundfile": "赤ヌンデ.mp3",
+              "text": "ﾇﾝﾃﾞ...",
+              "movePattern": "shake"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "baby_normal_idle_1.png",
+              "soundfile": "ウアア.mp3",
+              "text": "ｳｱｱｱｱﾝ!!",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "baby_normal_idle_1.png",
+              "soundfile": "赤ちゃん泣き.mp3",
+              "text": "ｳｱｱｱｱﾝ!!",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "baby_normal_idle_1.png",
+              "soundfile": "無音08.mp3",
+              "text": "……",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "baby_normal_idle_1.png",
+              "soundfile": "無音08.mp3",
+              "text": "……",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "baby_normal_idle_1.png",
+              "soundfile": "無音08.mp3",
+              "text": "……",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "baby_sad_idle_1.png",
+              "soundfile": "赤アーウ.mp3",
+              "text": "ｳｱｱｱｱﾝ!!",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "baby_sad_idle_2.png",
+              "soundfile": "赤ちゃん泣き.mp3",
+              "text": "ｳｱｱｱｱﾝ!!",
+              "movePattern": "shake"
+            },
+            {
+              "imagefile": "baby_sad_idle_3.png",
+              "soundfile": "赤ヌンデ.mp3",
+              "text": "ﾇﾝﾃﾞ...",
+              "movePattern": "shake"
+            }
+          ]
+        }
+      },
+      "performance": {
+        "ITEM": {
+          "missing": [
+            {
+              "imagefile": "baby_normal_idle_1.png",
+              "soundfile": "スピキガドコジャ.mp3",
+              "text": "ｱｰｳ...",
+              "movePattern": "bounce"
+            }
+          ],
+          "generic": [
+            {
+              "imagefile": "baby_happy_idle_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "…ﾜﾖ!",
+              "movePattern": "bounce"
+            }
+          ]
+        },
+        "action": {
+          "eat": [
+            {
+              "imagefile": "baby_happy_idle_1.png",
+              "soundfile": "もぐもぐ.mp3",
+              "text": "もぐもぐ",
+              "movePattern": "bounce"
+            }
+          ]
+        },
+        "happy": {
+          "eat": [
+            {
+              "imagefile": "baby_happy_idle_1.png",
+              "soundfile": "もぐもぐ.mp3",
+              "text": "もぐもぐ",
+              "movePattern": "bounce"
+            }
+          ],
+          "dance": [
+            {
+              "imagefile": "baby_happy_idle_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "…ﾜﾖ!",
+              "movePattern": "dance"
+            }
+          ],
+          "jump": [
+            {
+              "imagefile": "baby_happy_idle_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "…ﾜﾖ!",
+              "movePattern": "jump"
+            }
+          ]
+        },
+        "normal": {
+          "idle": [
+            {
+              "imagefile": "baby_normal_idle_1.png",
+              "soundfile": "スピキ.mp3",
+              "text": "…",
+              "movePattern": "bounce"
+            }
+          ],
+          "surprised": [
+            {
+              "imagefile": "baby_normal_idle_1.png",
+              "soundfile": "アーウ.mp3",
+              "text": "ｱｰｳ!!",
+              "movePattern": "shake"
+            }
+          ]
+        },
+        "sad": {
+          "idle": [
+            {
+              "imagefile": "baby_normal_idle_1.png",
+              "soundfile": "アーウ.mp3",
+              "text": "ｱｰｳ...",
+              "movePattern": "bounce"
+            }
+          ],
+          "surprised": [
+            {
+              "imagefile": "baby_normal_idle_1.png",
+              "soundfile": "ウアア.mp3",
+              "text": "ｳｱｱｱｱﾝ!!",
+              "movePattern": "shake"
+            }
+          ]
+        }
+      }
+    },
+    "posher": {
+      "mood": {
+        "normal": {
+          "idle": [
+            {
+              "imagefile": "posher_idle_1.png",
+              "soundfile": "さつまいも.mp3",
+              "text": "さつまいも",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "posher_idle_1.png",
+              "soundfile": "無音08.mp3",
+              "text": "・・・",
+              "movePattern": "none"
+            },
+            {
+              "imagefile": "posher_idle_2.png",
+              "soundfile": "いももかぼちゃのなかまでしょ.mp3",
+              "text": "いももかぼちゃのなかまでしょ？",
+              "movePattern": "bounce"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "posher_idle_1.png",
+              "soundfile": "さつまいもかぼちゃ.mp3",
+              "text": "さつまいもかぼちゃ",
+              "movePattern": "none"
+            },
+            {
+              "imagefile": "posher_idle_2.png",
+              "soundfile": "いいわよ_ポーシャー.mp3",
+              "text": "いいわよ",
+              "movePattern": "none"
+            }
+          ]
+        }
+      },
+      "performance": {
+        "normal": {
+          "idle": [
+            {
+              "imagefile": "posher_idle_1.png",
+              "soundfile": "無音08.mp3",
+              "text": "・・・",
+              "movePattern": "bounce"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "posher_idle_2.png",
+              "soundfile": "いももかぼちゃのなかまでしょ.mp3",
+              "text": "いももかぼちゃのなかまでしょ？",
+              "movePattern": "bounce"
+            }
+          ],
+          "place_item": [
+            {
+              "imagefile": "posher_action.gif",
+              "soundfile": "給餌8秒.mp3",
+              "text": "どーぞ！",
+              "movePattern": "none"
+            }
+          ]
+        }
+      }
+    },
+    "uninse": {
+      "mood": {
+        "normal": {
+          "idle": [
+            {
+              "imagefile": "uninse_idle_1.png",
+              "soundfile": "ウニンセです.mp3",
+              "text": "・・・",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "uninse_idle_2.png",
+              "soundfile": "ウニンセです.mp3",
+              "text": "・・・",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "uninse_idle_3.png",
+              "soundfile": "私の名前はウニンセです.mp3",
+              "text": "・・・",
+              "movePattern": "none"
+            },
+            {
+              "imagefile": "uninse_idle_4.png",
+              "soundfile": "無音08.mp3",
+              "text": "・・・",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "uninse_idle_5.png",
+              "soundfile": "無音08.mp3",
+              "text": "・・・",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "uninse_idle_6.png",
+              "soundfile": "無音08.mp3",
+              "text": "・・・",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "uninse_idle_7.png",
+              "soundfile": "無音08.mp3",
+              "text": "・・・",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "uninse_idle_8.png",
+              "soundfile": "無音08.mp3",
+              "text": "・・・",
+              "movePattern": "none"
+            },
+            {
+              "imagefile": "uninse_idle_9.png",
+              "soundfile": "無音08.mp3",
+              "text": "・・・",
+              "movePattern": "bounce"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "uninse_walking_1.png",
+              "soundfile": "ウニンセです.mp3",
+              "text": "・・・",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "uninse_walking_2.png",
+              "soundfile": "ウニンセです.mp3",
+              "text": "・・・",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "uninse_walking_3.png",
+              "soundfile": "私の名前はウニンセです.mp3",
+              "text": "・・・",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "uninse_walking_4.png",
+              "soundfile": "無音08.mp3",
+              "text": "・・・",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "uninse_walking_5.png",
+              "soundfile": "無音08.mp3",
+              "text": "・・・",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "uninse_walking_6.png",
+              "soundfile": "無音08.mp3",
+              "text": "・・・",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "uninse_walking_7.png",
+              "soundfile": "無音08.mp3",
+              "text": "・・・",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "uninse_walking_8.png",
+              "soundfile": "無音08.mp3",
+              "text": "・・・",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "uninse_walking_9.png",
+              "soundfile": "無音08.mp3",
+              "text": "・・・",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "uninse_walking_10.png",
+              "soundfile": "無音08.mp3",
+              "text": "・・・",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "uninse_walking_11.png",
+              "soundfile": "無音08.mp3",
+              "text": "・・・",
+              "movePattern": "bounce"
+            }
+          ]
+        }
+      },
+      "performance": {
+        "normal": {
+          "idle": [
+            {
+              "imagefile": "uninse_idle_1.png",
+              "soundfile": "無音08.mp3",
+              "text": "・・・",
+              "movePattern": "bounce"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "uninse_walking_1.png",
+              "soundfile": "無音08.mp3",
+              "text": "・・・",
+              "movePattern": "none"
+            }
+          ],
+          "place_item": [
+            {
+              "imagefile": "uninse_idle_1.png",
+              "soundfile": "無音08.mp3",
+              "text": "ウニンセ！",
+              "movePattern": "bounce"
+            }
+          ]
+        }
+      }
+    },
+    "vibinggabia": {
+      "mood": {
+        "normal": {
+          "idle": [
+            {
+              "imagefile": "vibinggabia_idle_1.png",
+              "soundfile": "無音50.mp3",
+              "text": "バイブスだなあ！",
+              "movePattern": "bounce"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "vibinggabia_idle_1.png",
+              "soundfile": "無音50.mp3",
+              "text": "バイブスだなあ！",
+              "movePattern": "bounce"
+            }
+          ]
+        }
+      },
+      "performance": {
+        "normal": {
+          "idle": [
+            {
+              "imagefile": "vibinggabia_idle_1.png",
+              "soundfile": "無音50.mp3",
+              "text": "バイブスだなあ！",
+              "movePattern": "bounce"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "vibinggabia_idle_1.png",
+              "soundfile": "無音50.mp3",
+              "text": "バイブスだなあ！",
+              "movePattern": "bounce"
+            }
+          ],
+          "place_item": [
+            {
+              "imagefile": "vibinggabia_idle_1.png",
+              "soundfile": "無音50.mp3",
+              "text": "バイブスだなあ！",
+              "movePattern": "bounce"
+            }
+          ]
+        }
+      }
+    },
+    "chickenspeaki": {
+      "mood": {
+        "normal": {
+          "idle": [
+            {
+              "imagefile": "chickenspeaki_idle_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "chickenspeaki_idle_2.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "chickenspeaki_idle_3.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "chickenspeaki_idle_4.png",
+              "soundfile": "無音08.mp3",
+              "text": "……",
+              "movePattern": "none"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "chickenspeaki_walking_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            }
+          ]
+        }
+      },
+      "performance": {
+        "normal": {
+          "idle": [
+            {
+              "imagefile": "chickenspeaki_idle_3.png",
+              "soundfile": "無音08.mp3",
+              "text": "……",
+              "movePattern": "bounce"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "chickenspeaki_walking_1.png",
+              "soundfile": "無音08.mp3",
+              "text": "……",
+              "movePattern": "none"
+            }
+          ],
+          "place_item": [
+            {
+              "imagefile": "chickenspeaki_idle_3.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            }
+          ]
+        }
+      }
+    },
+    "sheepspeaki": {
+      "mood": {
+        "normal": {
+          "idle": [
+            {
+              "imagefile": "sheepspeaki_idle_1.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "sheepspeaki_idle_2.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "sheepspeaki_idle_3.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "none"
+            },
+            {
+              "imagefile": "sheepspeaki_idle_4.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "sheepspeaki_idle_5.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "bounce"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "sheepspeaki_walking_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "sheepspeaki_walking_2.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "swing"
+            }
+          ]
+        }
+      },
+      "performance": {
+        "normal": {
+          "idle": [
+            {
+              "imagefile": "sheepspeaki_idle_3.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ?",
+              "movePattern": "bounce"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "sheepspeaki_walking_1.png",
+              "soundfile": "無音08.mp3",
+              "text": "・・・",
+              "movePattern": "none"
+            }
+          ],
+          "place_item": [
+            {
+              "imagefile": "sheepspeaki_idle_3.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            }
+          ]
+        }
+      }
+    },
+    "hobagispeaki": {
+      "mood": {
+        "normal": {
+          "idle": [
+            {
+              "imagefile": "hobagispeaki_idle_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "hobagispeaki_idle_2.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "hobagispeaki_idle_3.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "none"
+            },
+            {
+              "imagefile": "hobagispeaki_idle_4.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "hobagispeaki_idle_5.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "swing"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "hobagispeaki_walking_1.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            },
+            {
+              "imagefile": "hobagispeaki_walking_2.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "swing"
+            },
+            {
+              "imagefile": "hobagispeaki_walking_3.png",
+              "soundfile": "チョワヨチョワヨホバギチョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "none"
+            },
+            {
+              "imagefile": "hobagispeaki_walking_4.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ!",
+              "movePattern": "bounce"
+            }
+          ]
+        }
+      },
+      "performance": {
+        "normal": {
+          "idle": [
+            {
+              "imagefile": "hobagispeaki_idle_3.png",
+              "soundfile": "スピキ.mp3",
+              "text": "ｽﾋﾟｷ?",
+              "movePattern": "bounce"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "hobagispeaki_walking_1.png",
+              "soundfile": "無音08.mp3",
+              "text": "・・・",
+              "movePattern": "none"
+            }
+          ],
+          "place_item": [
+            {
+              "imagefile": "hobagispeaki_idle_3.png",
+              "soundfile": "チョワヨ.mp3",
+              "text": "ﾁｮﾜﾖ!",
+              "movePattern": "bounce"
+            }
+          ]
+        }
+      }
+    },
+    "poemervivi": {
+      "mood": {
+        "normal": {
+          "idle": [
+            {
+              "imagefile": "poemervivi_idle_1.png",
+              "soundfile": "無音08.mp3",
+              "text": "・・・",
+              "movePattern": "bounce"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "poemervivi_idle_1.png",
+              "soundfile": "無音08.mp3",
+              "text": "風情のかけらもありませんわね！",
+              "movePattern": "none"
+            }
+          ]
+        }
+      },
+      "performance": {
+        "normal": {
+          "idle": [
+            {
+              "imagefile": "poemervivi_idle_1.png",
+              "soundfile": "無音08.mp3",
+              "text": "オーッホッホ！",
+              "movePattern": "bounce"
+            }
+          ],
+          "walking": [
+            {
+              "imagefile": "poemervivi_idle_1.png",
+              "soundfile": "無音08.mp3",
+              "text": "詫び寂びを教えて差し上げますわ！",
+              "movePattern": "none"
+            }
+          ],
+          "place_item": [
+            {
+              "imagefile": "poemervivi_idle_1.png",
+              "soundfile": "無音08.mp3",
+              "text": "風流ですわ！",
+              "movePattern": "bounce"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "items": {
+    "ToyPumpkin": {
+      "name": " ﾎﾊﾞｷﾞのおもちゃ",
+      "imagefile": "item_toypumpkin.png",
+      "text": "",
+      "size": 180,
+      "showInMenu": true,
+      "isLockedItem": false,
+      "isFood": false,
+      "friendshipChange": 10,
+      "moodGain": 10,
+      "forcedEmotion": "happy"
+    },
+    "Wimple": {
+      "name": "ウィンプル",
+      "imagefile": "item_wimple.png",
+      "text": "",
+      "size": 80,
+      "showInMenu": true,
+      "isLockedItem": false,
+      "isFood": false,
+      "moodGain": 5,
+      "forcedEmotion": "happy",
+      "transform": {
+        "isAdult": "baby",
+        "duration": 10000
+      }
+    },
+    "DeathWimple": {
+      "name": "ウィンプル",
+      "imagefile": "item_wimple.png",
+      "text": "",
+      "size": 80,
+      "showInMenu": false,
+      "isFood": false,
+      "moodGain": -10,
+      "forcedEmotion": "sad",
+      "transform": {
+        "isAdult": "baby",
+        "duration": 10000
+      }
+    },
+    "Candy": {
+      "name": "キャンディ",
+      "imagefile": "item_キャンディ.png",
+      "size": 100,
+      "text": "",
+      "showInMenu": true,
+      "isLockedItem": false,
+      "nutrition": 15,
+      "isFood": true,
+      "friendshipChange": 2,
+      "moodGain": 5,
+      "forcedEmotion": "happy",
+      "reloadTime": 10000
+    },
+    "Mocaron": {
+      "name": "モカロン",
+      "imagefile": "item_モカロン.png",
+      "size": 100,
+      "text": "",
+      "isLockedItem": true,
+      "showInMenu": false,
+      "nutrition": 25,
+      "isFood": true,
+      "friendshipChange": 5,
+      "moodGain": 5,
+      "forcedEmotion": "happy",
+      "reloadTime": 20000,
+      "unlockDesc": "キャンディより栄養価が高い<br>ｽﾋﾟｷたちも喜ぶ<br>でもレベルは上がらない",
+      "unlockPrice": 1
+    },
+    "Poteto": {
+      "name": "さつまいも",
+      "imagefile": "item_poteto.png",
+      "size": 100,
+      "text": "",
+      "showInMenu": false,
+      "nutrition": 40,
+      "isFood": true,
+      "friendshipChange": 8,
+      "moodGain": 5,
+      "forcedEmotion": "happy"
+    },
+    "AnimalCan": {
+      "name": "アニマル缶",
+      "imagefile": "item_アニマル缶.png",
+      "soundfile": "コミーだってやるときはやるにゃん.mp3",
+      "size": 100,
+      "text": "",
+      "isLockedItem": true,
+      "showInMenu": false,
+      "reloadTime": 0,
+      "unlockDesc": "コミーがすきなやつ<br>でもｽﾋﾟｷは食べない<br>不思議な形の石だと思っているようだ",
+      "unlockPrice": 1
+    },
+    "Shionmelone": {
+      "name": "シオン・ザ・DB",
+      "imagefile": "item_シオン・ザ・メロンブレッド.png",
+      "soundfile": "シオン口上視線が泳いでいるぞ.mp3",
+      "size": 150,
+      "text": "我が崩壊するゥ!",
+      "isLockedItem": true,
+      "isFood": false,
+      "forcedEmotion": "happy",
+      "showInMenu": false,
+      "reloadTime": 0,
+      "unlockDesc": "ダークベーカリーからの刺客<br><a href=\"https://youtu.be/Py06vYKp4EY?si=V2BOhdAMiVH_Rvh1\" target=\"_blank\">【GB素材】シオン・ザ・ダークブレッド(使用例付き) by 私はエビィ様</a>",
+      "unlockPrice": 1
+    },
+    "LeviDriver": {
+      "name": "工具",
+      "imagefile": "item_レヴィドライバー.png",
+      "soundfile": "レヴィドライバー.mp3",
+      "size": 100,
+      "text": "ｱ\"ｱ\"ｱ\"ｱ\"ｱ\"ｱ\"ｱ\"ｱ\"ｱ\"ｱ\"ｱ\"ｱ\"!",
+      "isLockedItem": true,
+      "isFood": false,
+      "showInMenu": false,
+      "reloadTime": 0,
+      "unlockDesc": "たぶんマ○タ製<br><a href=\"https://youtu.be/WsQKUin6sb0?si=lltZElvtIdY4qbA6\" target=\"_blank\">電動レヴィドライバーの音声 by 私はエビィ様</a>",
+      "unlockPrice": 1,
+      "transform": {
+        "nextId": "LeviDriver",
+        "duration": 60000
+      }
+    },
+    "MasterStatue": {
+      "name": "教主像",
+      "imagefile": "item_master.png",
+      "text": "",
+      "size": 180,
+      "isLockedItem": true,
+      "showInMenu": false,
+      "isFood": false,
+      "friendshipChange": 0,
+      "moodGain": 0,
+      "forcedEmotion": "happy",
+      "unlockDesc": "ｽﾋﾟｷにとってのあなたの象徴<br>あなたのことが好きなｽﾋﾟｷは 自然とこれに触れたがる<br>配置されていると ｽﾋﾟｷたちの好感度が減らなくなる",
+      "unlockPrice": 8
+    },
+    "BrokenHobagi": {
+      "name": "かぼちゃ粥",
+      "imagefile": "item_かぼちゃ粥.png",
+      "size": 100,
+      "isLockedItem": true,
+      "isFood": false,
+      "moodGain": -35,
+      "forcedEmotion": "sad",
+      "showInMenu": false,
+      "reloadTime": 0,
+      "unlockDesc": "友達だったもの",
+      "unlockPrice": 1
+    },
+    "StrangeRecord1": {
+      "name": "奇妙なレコード",
+      "imagefile": "item_strangerecord_1.png",
+      "size": 100,
+      "isLockedItem": true,
+      "isFood": false,
+      "moodGain": 5,
+      "forcedEmotion": "happy",
+      "showInMenu": false,
+      "reloadTime": 0,
+      "unlockDesc": "謎のレコード。音楽につられて意外な誰かがやってくるかも (ソースは\"開発メモ・引用\"に記載)",
+      "unlockPrice": 1,
+      "transform": {
+        "nextId": "StrangeRecord2",
+        "duration": 10000
+      }
+    },
+    "StrangeRecord2": {
+      "name": "奇妙なレコード",
+      "imagefile": "item_strangerecord_2.png",
+      "size": 100,
+      "isLockedItem": false,
+      "isFood": false,
+      "moodGain": 5,
+      "forcedEmotion": "happy",
+      "showInMenu": false,
+      "transform": {
+        "nextId": "StrangeRecord1",
+        "duration": 10000
+      },
+      "summonNPC": {
+        "npcType": "vibinggabia",
+        "duration": 4000,
+        "offsetX": 50,
+        "offsetY": 0
+      }
+    },
+    "LeetsHead": {
+      "name": "ゆっくりリッツ",
+      "imagefile": "item_leetshead.png",
+      "size": 300,
+      "isLockedItem": true,
+      "isFood": false,
+      "moodGain": 5,
+      "forcedEmotion": "happy",
+      "showInMenu": false,
+      "unlockDesc": "某サイトの不具合により誕生した奇妙なリッツ",
+      "unlockPrice": 1
+    },
+    "NPC_action_HobagiSpeaki": {
+      "name": "NPCホバギスピキ",
+      "imagefile": "transparent.png",
+      "size": 100,
+      "isFood": false,
+      "moodGain": 0,
+      "forcedEmotion": "happy",
+      "showInMenu": false,
+      "unlockPrice": 1,
+      "lifespan": 5
+    },
+    "NPC_action_ChickenSpeaki": {
+      "name": "NPCトリスピキ",
+      "imagefile": "transparent.png",
+      "size": 100,
+      "isFood": false,
+      "moodGain": 0,
+      "forcedEmotion": "happy",
+      "showInMenu": false,
+      "unlockPrice": 1,
+      "lifespan": 5
+    },
+    "NPC_action_SheepSpeaki": {
+      "name": "NPC羊スピキ",
+      "imagefile": "transparent.png",
+      "size": 100,
+      "isFood": false,
+      "moodGain": 0,
+      "forcedEmotion": "happy",
+      "showInMenu": false,
+      "unlockPrice": 1,
+      "lifespan": 5
+    },
+    "NPC_action_PoemerVivi": {
+      "name": "NPC俳人ヴィヴィ",
+      "imagefile": "transparent.png",
+      "size": 100,
+      "isFood": false,
+      "moodGain": 0,
+      "forcedEmotion": "happy",
+      "showInMenu": false,
+      "unlockPrice": 1,
+      "lifespan": 5
+    },
+    "NPC_action_Uninse": {
+      "name": "NPCウニンセ",
+      "imagefile": "transparent.png",
+      "size": 100,
+      "isFood": false,
+      "moodGain": 0,
+      "forcedEmotion": "happy",
+      "showInMenu": false,
+      "unlockPrice": 1,
+      "lifespan": 5
+    }
+  },
+  "unlockData": {
+    "feeder": {
+      "name": "ごはん係 (給餌係)",
+      "price": 1,
+      "desc": "空腹で動けなくなっているスピキにご飯をあげる係を呼びます<br><a href=\"https://www.youtube.com/watch?v=1iDmiupE2x8\" target=\"_blank\">ぽっぴっポーシャーBB.ps3【使用例あり】 by オムチソバ!?様</a>"
+    },
+    "uninse": {
+      "name": "ともだち（ウニンセ）",
+      "price": 1,
+      "desc": "ﾄﾘｯｶﾙが流行りますよ（予言）<br> うに（海産物）<br> <a href=\"https://www.youtube.com/watch?v=eUHXqrROU18\" target=\"_blank\">ｽﾋﾟｷとウニンセ by minmi様</a>"
+    },
+    "chickenspeaki": {
+      "name": "ともだち（トリスピキ）",
+      "price": 1,
+      "desc": "鳥っぽいスピキっぽい何かを招待する"
+    },
+    "sheepspeaki": {
+      "name": "ともだち（羊スピキ）",
+      "price": 1,
+      "desc": "もこもこの羊毛をまとったスピキを招待する"
+    },
+    "poemervivi": {
+      "name": "ともだち（俳人ヴィヴィ）",
+      "price": 1,
+      "desc": "変わった格好をしたヴィヴィがやってくる"
+    },
+    "hobagispeaki": {
+      "name": "ともだち（ホバギスピキ）",
+      "price": 1,
+      "desc": "大好きなかぼちゃになりきったスピキを招待する"
+    },
+    "autoReceive": {
+      "name": "プレゼント自動回収",
+      "price": 1,
+      "desc": "ｽﾋﾟｷが持ってきたプレゼントを自動で受け取ります"
+    },
+    "growthStop": {
+      "name": "ｽﾋﾟｷの成長停止",
+      "price": 1,
+      "desc": "ｽﾋﾟｷが成長しなくなります<br>赤ちゃんは赤ちゃんのまま、子供は子供のままの姿を維持します"
+    },
+    "hungerDecay": {
+      "name": "空腹度減少の緩和",
+      "price": 1,
+      "desc": "減少速度を遅くします"
+    },
+    "affectionDecay": {
+      "name": "好感度・機嫌減少の緩和",
+      "price": 1,
+      "desc": "好感度・機嫌の自然減少速度を遅くします"
+    },
+    "cooldownReduction": {
+      "name": "リロード時間短縮",
+      "price": 1,
+      "desc": "ごはん系アイテム配置のリロード時間が短縮されます"
+    }
+  },
+  "jobs": {
+    "CallPosher": {
+      "name": "給餌係 Pさん",
+      "imagefile": "posher_idle_1.png",
+      "size": 150,
+      "showInMenu": true,
+      "npcType": "posher"
+    },
+    "CallUninse": {
+      "name": "NPC ウニンセ",
+      "imagefile": "uninse_idle_1.png",
+      "size": 100,
+      "showInMenu": true,
+      "npcType": "uninse"
+    },
+    "CallChickenSpeaki": {
+      "name": "NPC トリスピキ",
+      "imagefile": "chickenspeaki.png",
+      "size": 100,
+      "showInMenu": true,
+      "npcType": "chickenspeaki"
+    },
+    "CallSheepSpeaki": {
+      "name": "NPC 羊スピキ",
+      "imagefile": "sheepspeaki.png",
+      "size": 100,
+      "showInMenu": true,
+      "npcType": "sheepspeaki"
+    },
+    "CallPoemerVivi": {
+      "name": "NPC 俳人ヴィヴィ",
+      "imagefile": "poemervivi.png",
+      "size": 100,
+      "showInMenu": true,
+      "npcType": "poemervivi"
+    },
+    "CallHobagiSpeaki": {
+      "name": "NPC ホバギスピキ",
+      "imagefile": "hobagispeaki.png",
+      "size": 100,
+      "showInMenu": true,
+      "npcType": "hobagispeaki"
+    }
+  },
+  "brokenHobagiSounds": [
+    "アーウ.mp3",
+    "ウアア.mp3",
+    "ウアアスピキデルジバゼヨ.mp3",
+    "スピキヲイジメヌンデ.mp3",
+    "デルジバゼヨ.mp3",
+    "ヌンデ.mp3",
+    "ひきつけ.mp3",
+    "本場スピキ撫で.mp3",
+    "本場スピキくすぐり.mp3",
+    "本場スピキ叩き.mp3",
+    "本場スピキ叩きpp.mp3"
+  ],
+  "messages": {
+    "speaki": {
+      "IDLE": {
+        "hunger": {
+          "low": [
+            "お腹が空いて動けなくなってしまったようだ。",
+            "ひもじそうな表情を浮かべ、その場にうずくまってしまった。",
+            "体に力が入らないのか、ふらふらしている。一歩も動けないようだ。",
+            "空腹のあまり、その場から一歩も動けなくなってしまったようだ。",
+            "かなり衰弱しているようで、その場に座り込んでしまった。",
+            "お腹と背中がくっつきそうな勢いで、弱々しくﾁｮﾜ…と鳴いている。",
+            "完全にエネルギー切れだ。床と同化しそうなほど平べったくなっている。",
+            "ご飯を要求する元気すら残っていない様子で、大きな瞳に涙をいっぱいに浮かべている。"
+          ],
+          "high": [
+            "お腹がいっぱいで、満足そうに体を揺らしている。",
+            "おなかいっぱいで満足そうだ。",
+            "栄養が十分に行き渡っているようで、どことなく顔色が良い。",
+            "満腹のあまり、少し眠たそうに目を細めている。",
+            "満ち足りた表情で、静かに食後の余韻を楽しんでいる。",
+            "ふくふくとした体をさらに膨らませて、幸せそうにくつろいでいる。",
+            "お腹がぽんぽんだ。心なしかいつもよりもちもち度が増している気がする。",
+            "満腹の喜びを噛みしめるように、静かにその場で左右に揺れている。"
+          ]
+        },
+        "friendship": {
+          "low": [
+            "視線をそらし、拒絶するような態度を見せている。",
+            "一瞬目が合ったが、おびえたようにすぐにそらされてしまった。",
+            "少しの物音にもびくっと体を震わせﾃﾞﾙｼﾞﾊﾞｾﾞﾖしている。",
+            "涙をいっぱいに浮かべて怯えている。",
+            "私の存在が怖いのだろうか。泣いてしまった。",
+            "こちらに背を向け、かたくなに顔を見せようとしない。",
+            "不信感に満ちた目でｱｳｱｳ言っている。",
+            "司祭長に睨まれたスピッキーのようにビビって震えている。"
+          ],
+          "high": [
+            "私を見つけると、嬉しそうにﾁｮﾜﾖしてきた。",
+            "上機謙で左右に伸び縮みしている。",
+            "甘えたい盛りなのか、なでなでをせがむような素振りを見せている。",
+            "私のことを信頼しているようだ。尻尾があれば振っていそうな勢いだ。",
+            "とても懐いていて、私から離れたくないという意思を感じる。",
+            "私を目で追いかけながら、うれしそうにもちもちのほっぺを揺らしている。",
+            "機嫌がよさそうにウィンプルを揺らしている。",
+            "まるでかぼちゃを見るような、温かい眼差しをこちらに向けている。"
+          ]
+        },
+        "default": {
+          "sad": [
+            "悲しいことがあったのか、ぶるぶるとふるえている。",
+            "打ちひしがれた様子で、じっと地面を見つめている。",
+            "深く悲しんでいる。瞳にいっぱいの涙をうかべている",
+            "元気がない。ﾇﾝﾃﾞﾇﾝﾃﾞと悲しんでいる。",
+            "悲しさに耐えているのか、小さな体を震わせている。",
+            "この世の終わりみたいにしょんぼりしている。",
+            "シクシクと力なく泣いている。",
+            "すっかり落ち込んでしまっている。かぼちゃ粥でも作ってやるべきか？"
+          ],
+          "normal": [
+            "穏やかな表情で、その場の空気を楽しんでいる。",
+            "落ち着いた様子で、周囲の様子をぼんやり眺めている。",
+            "自然体で過ごしており、心身ともに安定しているように見える。",
+            "自分のペースでのんびりとリラックスしている。",
+            "ぼーっとしている。心地良さげだ。"
+          ],
+          "happy": [
+            "何か良いことがあったのか、全身で喜びを表現している。",
+            "輝くような笑顔がまぶしい。",
+            "足取りが軽く、楽しそうにスキップでもしそうな雰囲気だ。四つん這いだけど。",
+            "とても上機嫌だ。世界が輝いて見えているのかもしれない。",
+            "嬉しさを抑えきれないのか、時折小さく身を震わせている。",
+            "圧倒的な幸福感に包まれている。全身からﾁｮﾜﾖがあふれているかのようだ。",
+            "幸せのあまり、無意識のうちにﾇﾝﾇﾝ！と鼻息を荒くしている。",
+            "これ以上ないくらいｷﾌﾞﾝﾁｮﾜﾖなようだ。"
+          ]
+        }
+      },
+      "WALKING": {
+        "hunger": {
+          "low": [
+            "お腹が空いて動けなくなってしまったようだ。",
+            "ひもじそうな表情を浮かべ、その場にうずくまってしまった。",
+            "体に力が入らないのか、ふらふらしている。一歩も動けないようだ。",
+            "空腹のあまり、その場から一歩も動けなくなってしまったようだ。",
+            "かなり衰弱しているようで、その場に座り込んでｴｳｴｳ言い出した。",
+            "空腹でフラフラとさまよっている。限界が近そうだ。",
+            "食べ物を求めて這うように進んでいる。もとから這っているが。",
+            "腹が減っているようだ。何か食べさせてあげよう。そういえばスピキはかぼちゃが好きらしい。"
+          ],
+          "high": [
+            "お腹が満たされ、力強い足取りで散歩をしている。",
+            "腹ごなしのためか、キビキビとした動きで歩き回っている。",
+            "満腹の重みを感じながらも、楽しそうに歩みを進めている。",
+            "元気が有り余っているようで、広い範囲を探索している。",
+            "活発に動き回っている。足取りも軽やかに見える。",
+            "満腹のパワーが全身にみなぎっている。実によい足取りだ。",
+            "お腹がいっぱいになり、満足そうにﾇﾝﾇﾝ！と鳴きながら歩いている。",
+            "誇らしげにどっしりとした足取りで進んでいる。"
+          ]
+        },
+        "friendship": {
+          "low": [
+            "小さな体をぶるぶるふるわせながら、隠れ家に逃げ延びようとしている。",
+            "私の存在が恐ろしくてたまらないらしい。",
+            "この小さな隠れ家だけが、唯一の心の拠り所といった様子だ。",
+            "びくびくしながら、私の顔色を伺っている。",
+            "警戒心を剥き出しにしている。",
+            "私と距離を置こうと、斜め後ろにじりじりと後退しながら進んでいる。",
+            "近寄らせまいとする強い意志を持って、早歩きで去っていく。",
+            "冷ややかな目線を時折こちらに向けながら、足早に移動している。"
+          ],
+          "high": [
+            "私と目が合うと、甲高い声でﾁｮﾜﾖ!と言った。",
+            "にこにこしながら、私に向かってﾁｮﾜﾖしている。",
+            "私の足元にくっついて、一緒に歩こうとしているようだ。",
+            "嬉しそうに私の手を目で追いながら、ルンルンと散歩している。",
+            "私に注目してほしくて、わざと前を横切るように歩いている。"
+          ]
+        },
+        "default": {
+          "sad": [
+            "この世の終わりみたいな顔をして歩いている。",
+            "ぶるぶると震えている。なにか喜びそうなものをあげようか。",
+            "何かおもちゃでもあげたら機嫌が直るかもしれない。",
+            "ぶるぶる震えながらどこかへ向かっている。",
+            "悲しいことがあったのだろうか。足取りがおぼつかない。",
+            "大粒の涙をこぼしながらとぼとぼ歩いている。",
+            "うつむき加減で、ため息をつくようにゆっくり歩いている。",
+            "シクシクと悲しげに、あてもなくさまよっている。"
+          ],
+          "normal": [
+            "のんびりとした足取りで歩いている。",
+            "どこかに向かって歩き出した。",
+            "何かに気づいたのか、急に歩き出した。",
+            "お気に入りの場所を探すように、てくてくと散歩している。",
+            "周囲をきょろきょろと観察しながら、楽しげに歩いている。",
+            "マイペースに歩みを進めている。"
+          ],
+          "happy": [
+            "ルンルンとしたリズムで、楽しそうに飛び跳ねながら歩いている。",
+            "目に入るもの全てが楽しいようで、興味津々に歩き回っている。",
+            "晴れやかな表情で散歩している。",
+            "ﾁｮﾜﾖが抑えきれない様子で、小刻みに跳ねながら進んでいる。",
+            "にこにこ顔でご機嫌に歩いている。",
+            "非常に機嫌よさそうに、ほっぺで風を切って歩いている。"
+          ]
+        }
+      },
+      "GIFT_LEAVING": [
+        "何か思いついたように画面の端へと歩いていった。",
+        "何か思い出したようによちよちとどこかに出かけた。",
+        "どこかへ意気揚々と出かけていった。",
+        "何かを企むような顔をして、こっそりどこかへ向かったようだ。",
+        "プレゼントを探すために、冒険へと出発したようだ。"
+      ],
+      "GIFT_RETURNING": [
+        "大切そうに何かを持って帰ってきた。私に届けたいようだ。",
+        "誇らしげな表情で、何かをそっと差し出そうとしている。",
+        "笑顔でこちらに小さなプレゼントを差し出している。",
+        "「これあげる！」と言わんばかりのドヤ顔で帰ってきた。",
+        "宝物を大事に抱えて持ってきた。"
+      ],
+      "USER_INTERACTING": {
+        "isPetting": [
+          "気持ちよさそうに、とろんとした目をしている。",
+          "撫でられて幸せそうだ。そのまま眠ってしまいそうな雰囲気だ。",
+          "目を細めて、されるがままになでられている。",
+          "なでられる感触が心地よいのか、うっとりとしている。",
+          "なでなでされるたびに、気持ちよさげにﾁｮﾜﾖと鳴いている。",
+          "もちもちの体を存分に触られて、完全にリラックスしきっている。",
+          "なでられるたびに、体がとろけるように平らになっていく。"
+        ],
+        "isHit": [
+          "びっくりして縮み上がっている。",
+          "驚いて飛び上がり、ぷるぷると震えている。",
+          "たたかれた痛みと驚きで、今にも泣きだしてしまいそうだ。",
+          "瞳にいっぱいの涙を浮かべている。たたかれたのが相当ショックだったようだ。",
+          "大きな瞳にいっぱいの涙をうかべて、悲しそうな表情をしている。",
+          "理不尽な衝撃に驚き、もちほっぺをﾌﾟﾙﾝﾌﾟﾙﾝ揺らしながら泣いている。",
+          "たたかれた悲しみでｴｳｴｳ泣き出した。"
+        ]
+      },
+      "ITEM_ACTION": {
+        "Wimple": [
+          "新しい仲間の誕生を心待ちにしているようだ。",
+          "あたらしいウィンプルを前に嬉しそうに伸び縮みしている。",
+          "仲間が増えるのが嬉しいのか、ウィンプルの周りを跳ね回っている。"
+        ],
+        "DeathWimple": [
+          "仲間がいなくなったことに気が付いてしまったようだ。",
+          "ウィンプルを前に小さな体を震わせ泣いている。",
+          "大きなショックを受けているようだ。ぷるぷると体を震わせている。",
+          "力なくその場にうずくまって泣いている。",
+          "泣き声を噛み殺しながら静かに涙を流している。",
+          "スピキは現実を受け入れられずわあわあと泣いた。"
+        ],
+        "ToyPumpkin": [
+          "ﾎﾊﾞｷﾞの形が気に入ったのか、嬉しそうにもちほっぺを寄せている。",
+          "本当にﾎﾊﾞｷﾞが大好きなようだ。作り物だということをわかっているのだろうか。",
+          "むにむにのほっぺをﾎﾊﾞｷﾞに押し付けて歓喜している。",
+          "おもちゃのﾎﾊﾞｷﾞに話しかけている。返事がないのは気にしていないようだ。",
+          "ﾎﾊﾞｷﾞを宝物のように抱きしめ、誰にも渡さないとばかりにガードしている。"
+        ],
+        "Candy": [
+          "甘い香りに誘われて、嬉しそうにキャンディを舐めている。",
+          "大好物のキャンディでおなかを満たしている。",
+          "甘いものが大好物だ。本当は幽霊じゃなく妖精なのでは？",
+          "口いっぱいにキャンディを含み、もごもごしながらうれしそうにしている。",
+          "キャンディの美味しさに感動し、より一層目を輝かせている。"
+        ],
+        "Mocaron": [
+          "目を輝かせながらモカロンをかじっている。",
+          "レベルは上がらないが、とても美味しそうにモカロンを食べている。",
+          "特別なご馳走を前にして、喜びを抑えきれない様子だ。"
+        ],
+        "AnimalCan": [
+          "誰かのアイデンティティを盗んだようだ。",
+          "アニマル缶が大好きな誰かになりきっているようだ。",
+          "見覚えのある姿に変身した。本当に物まねが上手だ。",
+          "コミーになりきっているようだが、アニマル缶を食べ物だと認識してはいない。",
+          "アニマル缶の周りで「にゃ〜ん」と真似事をして遊んでいる。",
+          "「すべてがむなしいにゃ…」という声が聞こえてくる。それは、かつて人気者になるはずだった誰かの叫びだ。"
+        ],
+        "Shionmelone": [
+          "シオンなのかパンなのかわからず困惑している。",
+          "シオンのようなメロンパンに驚いて斜めに伸びた。",
+          "しゃべるメロンパンに心底驚いたようだ。"
+        ],
+        "ShionMelone_ghost": [
+          "メロンパンにシオンの気配を感じて斜めに伸び上がっている",
+          "パンの放つダｧークでクールなオーラに当てられ、少しそわそわしている。",
+          "メロンパンから魔弾の射手の殺気を感じ取ってブルブル震えている。"
+        ],
+        "LeviDriver": [
+          "奇妙なドライバーの動作音にびっくりしたようだ。",
+          "叫び声にも似た動作音に驚いて斜めに伸びた。",
+          "けたたましく音を立てるレヴィにｳｱｱｱ!と驚いている。",
+          "レヴィ「ｱｱｱｱｱ！」スピキ「ｱｱｱｱｱ！」　案外似た者同士なのかな？"
+        ],
+        "BrokenHobagi": [
+          "ｽﾋﾟｷは自分の畑の大切な友達を潰して作った食べ物なのかと、わあわあと泣いた。。",
+          "友達の変わり果てた姿を前に、わあわあと泣いた。",
+          "現実を受け入れられないといった様子で、わあわあと泣いた。",
+          "かぼちゃ粥になってしまった友達を前に、大声で泣いている。"
+        ],
+        "Poteto": [
+          "ほくほくのさつまいもを見て、大喜びだ。",
+          "さつまいもをほおばっている。",
+          "お腹いっぱいさつまいもを食べ、心身ともに満たされているようだ。",
+          "甘くて温かいさつまいもにを食べて上機嫌だ。",
+          "いい食べっぷりにポーシャーも「おお…」と感心している。",
+          "ポーシャーのくれたさつまいもをおいしそうに食べている。ところで、これは本当にさつまいもなんだろうか。"
+        ],
+        "NPC_action_Uninse": [
+          "おともだちに向かって気さくにあいさつした。",
+          "おともだちに向かって元気にあいさつした。",
+          "安全帯を装備しているのだろうか、触れ合っても無傷だ。",
+          "ウニンセとたのしげにﾁｮﾜﾖしている。",
+          "ちょっと形が変わったお友達の周りをぐるぐると回って観察している。"
+        ],
+        "StrangeRecord1": [
+          "奇妙なレコードに興味をもったようだ。ノリノリで踊っている。",
+          "何やら奇妙なレコードに興味をもったようだ。楽しそうに歌っている",
+          "奇妙なレコードだ。見覚えのあるおじさんがプリントされている。",
+          "怪しいミュージックに、もちもちの体を小気味よく揺らしている。"
+        ],
+        "StrangeRecord2": [
+          "「バイブスだなあ！」",
+          "遊びに来てくれたガヴィアにあいさつした",
+          "ガヴィアが来てくれたようだ。嬉しそうに一緒に歌いだした。",
+          "楽し気な音楽でガヴィアと一緒に盛り上がっている"
+        ],
+        "HobagiCushion": [
+          "もこもこのかぼちゃ型クッションを抱えて幸せそうに眠っている。",
+          "かぼちゃのクッションがたいそうお気に入りのようだ",
+          "かぼちゃクッションの柔らかさに魅了され、すっかりダメになっているようだ。"
+        ],
+        "NPC_action_ChickenSpeaki": [
+          "鳥のような姿の友達に興味津々だ。",
+          "鳥のようなスピキのようななにかとおしゃべりしている",
+          "どこかから迷い込んだ鳥っぽいなにかがいる。マーゴのところに連れていくべきか？",
+          "パタパタと動く翼のような部分を不思議そうに見つめている。"
+        ],
+        "NPC_action_SheepSpeaki": [
+          "羊のような姿の友達に興味津々だ。",
+          "羊のようなスピキのようななにかとおしゃべりしている",
+          "このヒツジのようなスピキの毛を刈ったら普通のスピキになるのだろうか？",
+          "もこもこの毛皮に顔をうずめて、その暖かさを楽しんでいる。"
+        ],
+        "NPC_action_HobagiSpeaki": [
+          "ホバギスピキに嬉しそうにあいさつしている。",
+          "ホバギスピキの周りで楽しそうに踊っている。",
+          "大好きなホバギスピキと触れ合って満足そうだ。"
+        ],
+        "PoemerVivi": [
+          "変な格好をしたヴィヴィにあいさつしている。",
+          "詩人気取りのヴィヴィだ。「風流ですわ」とか言っている。",
+          "スピキ「ﾁｮﾜﾁｮﾜﾖ ﾁｮﾜﾁｮﾜﾁｮﾜﾖ ﾁｮﾜﾁｮﾜﾖ」ヴィヴィ「風流のかけらもありませんわね！」",
+          "ヴィヴィが遊びに来てくれた。くしゃみをしないか心配だ。",
+          "ヴィヴィの詩をわかったような顔をして静かに聴いている。"
+        ],
+        "NPC_action_PoemerVivi": [
+          "変な格好をしたヴィヴィにあいさつしている。",
+          "詩人気取りのヴィヴィだ。「風流ですわ」とか言っている。",
+          "スピキ「ﾁｮﾜﾁｮﾜﾖ ﾁｮﾜﾁｮﾜﾁｮﾜﾖ ﾁｮﾜﾁｮﾜﾖ」ヴィヴィ「風流のかけらもありませんわね！」",
+          "ヴィヴィが遊びに来てくれた。くしゃみをしないか心配だ。",
+          "ヴィヴィの詩をわかったような顔をして静かに聴いている。"
+        ],
+        "CucumberSeed": [
+          "小さな種を見て、どんな芽が出るのかワクワクしながら観察している。",
+          "土に植えられた小さな種を、じーっと興味深そうに見つめている。"
+        ],
+        "CucumberSeedling": [
+          "ひょっこり顔を出した苗を見て、嬉しそうにぴょんぴょん跳ねている。",
+          "柔らかい子葉にほっぺで触れて、成長を喜んでいる。",
+          "どんどん大きく育つ苗を見て、誇らしげな表情を浮かけている。",
+          "うきうきしながら水をやっている。",
+          "小さな緑の芽を傷つけないように、そっと優しく見守っている。"
+        ],
+        "CucumberLeaves": [
+          "立派に育った葉を見て、感心するように眺めている。",
+          "成長が楽しみなようで、何度も様子を確認しに来ている。",
+          "大きくなった葉を日除けにして、その下で涼んでいる。"
+        ],
+        "Cucumber": [
+          "立派に実ったきゅうりを見て、誇らしげにﾁｮﾜﾖしている。",
+          "みずみずしいきゅうりだが、食べる様子はない。食べ物だと認識していないようだ"
+        ],
+        "MasterStatue": [
+          "安らかな表情で、もちもちのほっぺをわたしの像に押し当てている。",
+          "安心した様子でわたしの像にﾁｮﾜﾖしている。",
+          "撫でてほしいようだ。わたしの像に頭を擦り付けている。",
+          "像を見上げて、尊敬の念を込めるように「ﾁｮﾜﾖ」と呟いた。"
+        ],
+        "LeetsHead": [
+          "生首リッツは使徒ビューアで、私服選択 > default選択で出せるらしい。",
+          "もちもちほっぺがついているので、生首リッツのことも仲間だと思っているようだ",
+          "リッツのほっぺに自分のほっぺをくっつけてあいさつした",
+          "リッツに興味津々で、じーっと見つめている。",
+          "意外にもリッツのことが気に入ったようだ。むしろリッツのほうが戸惑っているように見える。",
+          "リッツのほっぺを不思議そうにぺしぺし叩いている。あんまりやりすぎると大変なことになるぞ…"
+        ]
+      },
+      "GAME_REACTION": {
+        "GIVE_CANDY": {
+          "initiator": [
+            "お腹を空かせた仲間に気づき、そっとキャンディを渡しに向かっていった。",
+            "優しいことに、困っている仲間のために自分のおやつを分けてあげているようだ。",
+            "仲間のためにキャンディを差し出した。いったいどこに隠していたんだろう…",
+            "隠し持っていたキャンディを仲間のために差し出したようだ。",
+            "まっすぐ仲間の元へ向かい、キャンディをそっと差し出した。やさしいね。"
+          ],
+          "target": [
+            "仲間からキャンディをもらい、ぱあっと顔を輝かせた。",
+            "元気がなかったが、仲間からキャンディをもらって少し顔色が良くなったようだ。",
+            "仲間からキャンディをもらって、さっきより少し元気になったようだ。",
+            "仲間からもらったキャンディを舐めて、うれしそうにﾁｮﾜﾖしている。"
+          ]
+        },
+        "CRYING": {
+          "target": [
+            "赤ちゃんが泣いているのに気が付いたようだ。",
+            "鳴き声を聞いて赤ちゃんの元に駆け寄った。",
+            "赤ちゃんをなだめたようだ。",
+            "急ぎ足で赤ちゃんのそばへ向かい、ほっぺをおしつけてあやしている。",
+            "左右に伸び縮みする面白い動きで赤ちゃんをあやしている。"
+          ]
+        },
+        "CHAT": {
+          "initiator": [
+            "二匹が向かい合って、何やら楽しそうにおしゃべりしている。",
+            "仲間と何か話しているようだ。何を話しているのだろうか？",
+            "なかよし同士でおしゃべりしている。楽しそうだ。",
+            "たのしそうにおしゃべりしている。何を言っているのかこちらには全然わからない。",
+            "お互い好き勝手しゃべっているようだが、なぜか会話が成立しているようだ。",
+            "「ﾁｮﾜﾁｮﾜ」「ﾁｮﾜﾖ！」と、何やら熱い議論を交わしている。"
+          ],
+          "target": [
+            "仲間と楽しそうにおしゃべりしている。",
+            "仲間と何か話しているようだ。何を話しているのだろうか？",
+            "なかよし同士でおしゃべりしている。楽しそうだ。",
+            "たのしそうにおしゃべりしている。何を言っているのかこちらには全然わからない。",
+            "お互い好き勝手しゃべっているようだが、なぜか会話が成立しているようだ。"
+          ]
+        },
+        "HAPPY_DANCE": {
+          "initiator": [
+            "仲間と踊り始めた。よほどご機嫌らしい。",
+            "楽しくてたまらないのか、互いにダンスを教えあっているようだ。",
+            "ゲーミングに発光しながらダンスしている。そんなことできたんだ…",
+            "くるくると回りながら楽しそうに踊っている。"
+          ],
+          "target": [
+            "仲間と踊り始めた。よほどご機嫌らしい。",
+            "楽しくてたまらないのか、互いにダンスを教えあっているようだ。",
+            "ゲーミングに発光しながらダンスしている。そんなことできたんだ…",
+            "くるくると回りながら楽しそうに踊っている。"
+          ]
+        },
+        "SOOTHE": {
+          "initiator": [
+            "なだめてもらって、元気を取り戻したようだ。",
+            "落ち込んでいたが、なだめてもらって機嫌が直ったようだ。",
+            "ぐすぐずしていたが、なかまになだめてもらって少し落ち着いた様子だ。"
+          ],
+          "target": [
+            "落ち込んでいるちびに気づいて、そっと歩み寄ってあげたようだ。",
+            "ちびをなだめている。やさしい。",
+            "落ち込んでいる子を慰めようとしているのか、左右に揺れながらﾁｮﾜﾖしている。",
+            "「大丈夫だよ」と伝えるように、そっともちもちの体を寄せ合っている。"
+          ]
+        },
+        "PLAY_PUMPKIN": {
+          "initiator": [
+            "ﾎﾊﾞｷﾞのおもちゃを見つけて、仲間と興奮気味に遊び始めた。",
+            "ﾎﾊﾞｷﾞのおもちゃを前に、仲間とともに狂喜乱舞している。作り物だとわかっているのか？",
+            "ぴょんぴょん飛び跳ねながらﾎﾊﾞｷﾞのおもちゃの近くで仲間とじゃれあっている",
+            "なかまとﾎﾊﾞｷﾞのおもちゃの近くでジャンプし始めた。何かの儀式か？",
+            "たのしげになかまと飛び跳ねだした。ﾎﾊﾞｷﾞのおもちゃがたいそうお気に入りのようだ。"
+          ],
+          "target": [
+            "ﾎﾊﾞｷﾞのおもちゃを見つけて、仲間と興奮気味に遊び始めた。",
+            "ﾎﾊﾞｷﾞのおもちゃを前に、仲間とともに狂喜乱舞している。作り物だとわかっているのか？",
+            "ぴょんぴょん飛び跳ねながらﾎﾊﾞｷﾞのおもちゃの近くで仲間とじゃれあっている",
+            "なかまとﾎﾊﾞｷﾞのおもちゃの近くでジャンプし始めた。何かの儀式か？",
+            "たのしげになかまと飛び跳ねだした。ﾎﾊﾞｷﾞのおもちゃがたいそうお気に入りのようだ。"
+          ]
+        },
+        "BABY_CARE": {
+          "target": [
+            "赤ちゃんにそっとごはんを与えている。",
+            "お腹を空かせた赤ちゃんの世話を焼いてあげている。",
+            "赤ちゃんのそばに寄り添い、ゆっくりと食べさせてあげている。"
+          ]
+        }
+      }
+    },
+    "baby": {
+      "IDLE": {
+        "friendship": {
+          "low": [
+            "ぷるぷると体を震わせ、わあわあと泣いている。",
+            "私の手が近づくだけで、びくっと体を震わせている。",
+            "こわくてたまらないのか、ぶるぶる震えながら泣いている。",
+            "私から逃げようとしているがおくるみに包まれているのでうごけず、その場でもぞもぞしている。",
+            "大きな声で泣きじゃくって助けを求めているようだ。",
+            "私に怯えた表情を向け、なんとかして離れようともがいている。無理そうだけど。"
+          ],
+          "high": [
+            "私の姿を見つけると、ﾁｮﾜﾁｮﾜとないて喜んでいる。",
+            "すっかり懐いたようで目が合うとﾁｮﾜﾖと言ってくる。",
+            "私を見つめる瞳が信頼でキラキラと輝いているようだ。"
+          ]
+        },
+        "default": {
+          "sad": [
+            "小さな体をふるわせて、泣いている。",
+            "ぎゃんぎゃん泣いている。まわりの仲間の注意をひこうとしているのだろうか。",
+            "かまってほしいのか、ひたすら泣きじゃくっている。",
+            "ご機嫌斜めなようだ。わあわあ泣いている。",
+            "何が悲しいのか、涙をおくるみに染み込ませながらシクシクと泣いている。"
+          ],
+          "normal": [
+            "周囲をきょろきょろ見回している。はじめてみるものに興味津々なようだ。",
+            "甲高い声をあげながら、何かしゃべっている。",
+            "あどけない表情で、じっとこちらを見ている。",
+            "おくるみの中で、手足を一生懸命もぞもぞと動かしている。"
+          ],
+          "happy": [
+            "ご機嫌でおしゃべりしている。何を言っているかよくわからないが。",
+            "うれしそうに体を揺らしている。",
+            "けらけらと笑って、何かが楽しくてたまらない様子だ。",
+            "おくるみにつつまれながらも、楽しそうに体を揺らしている。",
+            "まだあまり動けないようでうまく左右に伸び縮み出来ないが、それでも楽しそうだ。",
+            "おくるみの中で大はしゃぎしている。全身から嬉しさが溢れている。"
+          ]
+        }
+      },
+      "USER_INTERACTING": {
+        "isPetting": [
+          "気持ちよさそうに目を細めて、じっとしている。",
+          "撫でられながら、ﾁｮﾜﾁｮﾜと楽しげに笑っている。",
+          "されるがままになって、うとうとしはじめた。",
+          "なでなでされるのが大好きなようで、頭を押し当ててくる。もっとやってほしいようだ。",
+          "頭をそっと撫でられ、すっかり安心しきって静かになった。"
+        ],
+        "isHit": [
+          "びっくりしてわあわあと大声で泣き出した。",
+          "特に理由のない暴力にさらされ、抵抗もできぬまま泣いている。",
+          "驚いた顔をして、ぷるぷると震えている。",
+          "おくるみに包まれているので逃げることもできず、その場で泣きじゃくるしかない様子だ。",
+          "ショックのあまり一瞬静まり返り、その後で大号泣し始めた。",
+          "とても怖かったようで、私の手から必死に目をそらそうと縮こまっている。"
+        ]
+      },
+      "GAME_REACTION": {
+        "CRYING": {
+          "initiator": [
+            "泣いていたが、なだめられて安心したのかぐずりが止まった。",
+            "あやされて、ようやく泣き止んだ。",
+            "わあわあ泣いて周りの仲間の注意を引いたようだ。",
+            "ぴいぴいないていたが、仲間が来てくれて少し落ち着いたようだ。",
+            "仲間が一生懸命あやしてくれたおかげで、にこにこ顔に戻った。"
+          ]
+        },
+        "CHAT": {
+          "initiator": [
+            "なかまと向かい合って、何やら楽しそうにおしゃべりしている。",
+            "仲間と何か話しているようだ。何を話しているのだろうか？",
+            "たどたどしくも一生謙命仲間に話しかけている。",
+            "たのしそうにおしゃべりしている。何を言っているのかこちらには全然わからない。",
+            "お互い好き勝手しゃべっているようだが、なぜか会話が成立しているようだ。",
+            "小さくﾁｮﾜﾁｮﾜ言いながら、一生懸命お話しようとしている。"
+          ],
+          "target": [
+            "なかまと向かい合って、何やら楽しそうにおしゃべりしている。",
+            "仲間と何か話しているようだ。何を話しているのだろうか？",
+            "たどたどしくも一生謙命仲間に話しかけている。",
+            "たのしそうにおしゃべりしている。何を言っているのかこちらには全然わからない。",
+            "お互い好き勝手しゃべっているようだが、なぜか会話が成立しているようだ。"
+          ]
+        },
+        "BABY_CARE": {
+          "initiator": [
+            "ごはんをもらった赤ちゃんが、満足そうにもちもちのほっぺをぷくっと膨らませた。",
+            "お腹がいっぱいになったのか、ごはんをもらってうとうとしはじめた。",
+            "ごはんをもらいながら、嬉しそうにもぞもぞしている。",
+            "優しくごはんを食べさせてもらい、幸せそうに口をもぐもぐと動かしている。"
+          ]
+        }
+      }
+    }
+  }
+}

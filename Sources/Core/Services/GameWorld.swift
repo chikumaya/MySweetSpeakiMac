@@ -593,7 +593,6 @@ public final class GameWorld {
     private func transferEvolutionRuntime(from old: CharacterEntity, to new: CharacterEntity) {
         new.state = old.state
         new.stats.moodModifiers = old.stats.moodModifiers
-        new.hasPlayedCriticalWail = old.hasPlayedCriticalWail
         for st in old.stateStack { new.pushStateStack(st) }
         new.socialTurnCount = old.socialTurnCount
         new.isMySocialTurn = old.isMySocialTurn

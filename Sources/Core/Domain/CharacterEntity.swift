@@ -102,7 +102,11 @@ public class CharacterEntity: Identifiable {
     public var isPendingDeletion: Bool = false
     public var isPendingEvolution: Bool = false
     public var isHappyGlowing: Bool = false
-    public var hasPlayedCriticalWail: Bool = false
+    public var criticalWailVoice: VoicePlaybackHandle? = nil
+    public var isCriticalWailing: Bool {
+        guard let voice = criticalWailVoice else { return false }
+        return !voice.isEnded
+    }
 
     // タイマー（dtMs 累積ベースでテスト決定性を確保）
     public var stateElapsedMs: Double = 0
@@ -246,22 +250,20 @@ public class CharacterEntity: Identifiable {
     }
 
     private func checkCriticalWail(world: GameWorld) {
-        guard state != .dying, !isPendingDeletion, (hasHunger || hasEmotion) else { return }
+        guard state != .dying, !isPendingDeletion, (hasHunger || hasEmotion) else {
+            stopCriticalWail()
+            return
+        }
         let isCritical =
             (hasHunger && stats.hunger < GameConstants.criticalWailHungerThreshold) ||
             (hasEmotion && stats.friendship < GameConstants.criticalWailFriendshipThreshold)
         if isCritical {
-            if !hasPlayedCriticalWail {
-                hasPlayedCriticalWail = true
-                _ = world.audio.playSequence(["慟哭.mp3", "慟哭.mp3"], pitch: stats.voicePitch, loop: false)
+            if !isCriticalWailing {
+                stopCurrentVoice()
+                criticalWailVoice = world.audio.playSequence(["慟哭.mp3"], pitch: stats.voicePitch, loop: true)
             }
-            return
-        }
-        let isRecovered =
-            (!hasHunger || stats.hunger >= GameConstants.criticalWailHungerRearm) &&
-            (!hasEmotion || stats.friendship >= GameConstants.criticalWailFriendshipRearm)
-        if isRecovered && hasPlayedCriticalWail {
-            hasPlayedCriticalWail = false
+        } else if criticalWailVoice != nil {
+            stopCriticalWail()
         }
     }
 
@@ -428,6 +430,7 @@ public class CharacterEntity: Identifiable {
         stats.deathProgress = 0
         stateElapsedMs = 0
         stopCurrentVoice()
+        stopCriticalWail()
         world.messages.logDeath(self)
         if world.highlightedCharId == id {
             dyingHighlightClearRemainingMs = 3000.0
@@ -750,6 +753,11 @@ public class CharacterEntity: Identifiable {
         currentVoice = nil
     }
 
+    public func stopCriticalWail() {
+        criticalWailVoice?.stop()
+        criticalWailVoice = nil
+    }
+
     public func setExpression(action: String, emotion emo: EmotionKind, world: GameWorld) {
         currentAction = action
         emotion = emo
@@ -985,6 +993,7 @@ public class CharacterEntity: Identifiable {
 
     public func destroy() {
         stopCurrentVoice()
+        stopCriticalWail()
         targetItem = nil
         activeItem = nil
         carryingItem = nil

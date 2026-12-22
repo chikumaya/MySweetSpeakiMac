@@ -211,14 +211,15 @@ func runAllTests() throws {
     do {
         let (world, audio) = makeTestWorld(catalog: catalog)
         let mourner = world.spawnCharacter(kindRaw: "speaki", x: 400, y: 400, friendship: 0, hunger: 80)!
-        _ = world.items.addItem(id: "DeathWimple", x: 430, y: 400)
-        // itemApproaching -> itemAction 到達まで進める
-        stepWorld(world, seconds: 1.5)
+        let dw = world.items.addItem(id: "DeathWimple", x: 430, y: 400)!
+        // itemApproaching -> 外周リング到達 -> itemAction 到達まで進める
+        stepWorld(world, seconds: 2.5)
         let hasMournSeq = audio.playedSequences.contains { seq in
             seq.files == ["ひきつけ.mp3", "ヌンデ.mp3"] && seq.loop == true
         }
         assertTrue(hasMournSeq || mourner.state == .itemAction, "Ally DeathWimple reaction must play looping ひきつけ.mp3/ヌンデ.mp3 sequence")
         assertTrue(hasMournSeq, "Expected looping sequence [ひきつけ.mp3, ヌンデ.mp3]")
+        assertTrue(mourner.pos.distance(to: dw.pos) >= 130.0, "Mourner must stand outside DeathWimple ring (dist=\(mourner.pos.distance(to: dw.pos)))")
     }
     print("✓ [5/21] Ally death mourning repeat [ひきつけ.mp3, ヌンデ.mp3] passed")
 
@@ -882,7 +883,7 @@ func runAllTests() throws {
             assertTrue(sDie.state == .dying, "Starving speaki must enter .dying")
             assertTrue(sDie.emotion == .sad, "Dying speaki must override emotion to .sad even with positive mood (got \(sDie.emotion))")
             assertTrue(sDie.currentAsset?.imagefile?.contains("_sad_") == true, "Dying speaki must select a sad idle image (got \(sDie.currentAsset?.imagefile ?? "nil"))")
-            assertTrue(audio.playedSounds.isEmpty, "Entering .dying must NOT play any extra voice sound (got \(audio.playedSounds))")
+            assertTrue(audio.playedSounds.map(\.fileName) == ["ヌンデ.mp3"], "Entering .dying must play ヌンデ.mp3 simultaneously with black blend (got \(audio.playedSounds.map(\.fileName)))")
         }
     }
     print("✓ [19/21] Derivative/integral mood full spec & emotion mapping passed")
@@ -1296,8 +1297,15 @@ func runAllTests() throws {
             do {
                 _ = world.items.addItem(id: "DeathWimple", x: 410, y: 400)
             }
-            stepWorld(world, seconds: 0.2)
-            assertTrue(mourner.state == .itemAction && mourner.currentAction == "DeathWimple" && mourner.activeItem != nil, "Mourner must hold activeItem for DeathWimple")
+            var reachedMourning = false
+            for _ in 0..<60 {
+                world.step(dtMs: 50.0)
+                if mourner.state == .itemAction && mourner.currentAction == "DeathWimple" && mourner.activeItem != nil {
+                    reachedMourning = true
+                    break
+                }
+            }
+            assertTrue(reachedMourning, "Mourner must hold activeItem for DeathWimple (state=\(mourner.state))")
             world.items.placedItems[0].elapsedMs = 14990.0
             world.step(dtMs: 50.0) // 孵化（placedItems から削除）
             assertTrue(world.items.placedItems.isEmpty, "DeathWimple must hatch and leave placedItems")
@@ -1401,6 +1409,85 @@ func runAllTests() throws {
             }
             assertTrue(reachedSearching, "Large Speaki must reach .giftSearching")
             assertTrue(s.pos.x <= -240.0, "Speaki must be completely offscreen when entering .giftSearching (got \(s.pos.x))")
+        }
+
+        // (e) 密集した4体のスピキが DeathWimple を重ならず外周リングで囲み、右クリック削除で悲しみが解除される
+        do {
+            let (world, _) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            var cfg = world.playtestConfig
+            cfg.griefShockEnabled = true
+            cfg.griefShockRadius = 450.0
+            cfg.griefSadDurationSec = 20.0
+            _ = world.setPlaytestConfig(cfg)
+
+            let victim = world.spawnCharacter(kindRaw: "speaki", x: 400, y: 400, friendship: 0, hunger: 0.01)!
+            stepWorld(world, seconds: 3.1)
+            guard let dw = world.items.placedItems.first(where: { $0.id == "DeathWimple" }) else {
+                assertTrue(false, "DeathWimple must spawn after victim dies")
+                return
+            }
+            assertTrue(!world.characters.contains(where: { $0 === victim }), "Victim must be removed after dying")
+
+            // 既に悲しみ状態の密集4体を配置するため、一度クリアしてから再検証用に DeathWimple を置いて密集配置
+            _ = world.items.removeItem(dw)
+            let m1 = world.spawnCharacter(kindRaw: "speaki", x: 392, y: 400, friendship: 10, hunger: 80)!
+            let m2 = world.spawnCharacter(kindRaw: "speaki", x: 408, y: 400, friendship: 10, hunger: 80)!
+            let m3 = world.spawnCharacter(kindRaw: "speaki", x: 400, y: 392, friendship: 10, hunger: 80)!
+            let m4 = world.spawnCharacter(kindRaw: "speaki", x: 400, y: 408, friendship: 10, hunger: 80)!
+            let mourners = [m1, m2, m3, m4]
+            for m in mourners { m.state = .idle; m.waitDurationMs = 99999.0 }
+            let placedDW = world.items.addItem(id: "DeathWimple", x: 400, y: 400)!
+            placedDW.sourceCharId = 9999
+            for m in mourners {
+                m.emojiOverlay = "😢"
+                m.emojiRemainingMs = 20000.0
+                m.stats.addMoodModifier(source: "ally_death_9999", ratePerSec: -2.5, durationSec: 20.0)
+                m.refreshMoodNow(world: world)
+            }
+
+            stepWorld(world, seconds: 2.5)
+            for m in mourners {
+                let minExpected = ItemSystem.deathWimpleRingRadius(for: m, item: placedDW) - 20.0
+                let d = m.pos.distance(to: placedDW.pos)
+                assertTrue(d >= minExpected, "Mourner \(m.id) must stand outside DeathWimple ring (dist=\(d), min=\(minExpected))")
+                if abs(placedDW.pos.x - m.pos.x) > 1.0 && m.state == .itemAction {
+                    assertTrue(m.facingLeft == (placedDW.pos.x < m.pos.x), "Mourner \(m.id) must face inward toward DeathWimple")
+                }
+            }
+            // 互いに別スロットへ配置されていること
+            var minPairDist = Double.greatestFiniteMagnitude
+            for i in 0..<(mourners.count - 1) {
+                for j in (i + 1)..<mourners.count {
+                    minPairDist = min(minPairDist, mourners[i].pos.distance(to: mourners[j].pos))
+                }
+            }
+            assertTrue(minPairDist >= 100.0, "4 mourners must spread around DeathWimple without clumping (minPairDist=\(minPairDist))")
+
+            world.input.handleRightClick(x: 400, y: 400)
+            assertTrue(!world.items.placedItems.contains(where: { $0.id == "DeathWimple" }), "Right-click at (400, 400) must remove DeathWimple")
+            for m in mourners {
+                assertTrue(m.emojiOverlay == nil, "Removing DeathWimple must clear grief emoji on mourner \(m.id)")
+            }
+        }
+
+        // (f) スピキが DeathWimple の真上に重なっていても（ドラッグ中など）右クリック削除が優先される
+        do {
+            let (world, _) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            let dw = world.items.addItem(id: "DeathWimple", x: 400, y: 400)!
+            dw.sourceCharId = 7777
+            let blocker = world.spawnCharacter(kindRaw: "speaki", x: 400, y: 400, friendship: 10, hunger: 80)!
+            blocker.isMovingByDrag = true
+            blocker.isInteracting = true
+            blocker.emojiOverlay = "😢"
+            blocker.emojiRemainingMs = 20000.0
+            blocker.stats.addMoodModifier(source: "ally_death_7777", ratePerSec: -2.5, durationSec: 20.0)
+            blocker.refreshMoodNow(world: world)
+
+            world.input.handleRightClick(x: 400, y: 400)
+            assertTrue(!world.items.placedItems.contains(where: { $0.id == "DeathWimple" }), "Right-click must prioritize DeathWimple even when a Speaki overlaps it")
+            assertTrue(blocker.emojiOverlay == nil, "Prioritized DeathWimple deletion must clear grief sadness")
         }
     }
     print("✓ [25/25] DeathWimple grief clear/duration sync, foodReactionRadius & offscreen gift exit passed")

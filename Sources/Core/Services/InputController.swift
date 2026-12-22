@@ -198,6 +198,9 @@ public final class InputController {
     }
 
     public func handleRightClick(x: Double, y: Double) {
+        if world.items.removeDeathWimpleAt(x: x, y: y) {
+            return
+        }
         guard let speaki = findSpeakiAt(x: x, y: y) else {
             _ = world.items.removeItemAt(x: x, y: y)
             return

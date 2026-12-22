@@ -62,9 +62,17 @@ public struct ItemApproachingStateBehavior: CharacterStateBehavior {
             return
         }
 
-        let reachRadius = max(character.itemApproachOffset * character.stats.sizeScale + 12.0, 20.0)
-        let arrived = (character.isDestinationSet && character.distanceToTarget <= 10.0) ||
-            character.pos.distance(to: target.pos) <= reachRadius
+        let arrived: Bool
+        if target.id == "DeathWimple" {
+            let minRing = ItemSystem.deathWimpleRingRadius(for: character, item: target)
+            let distToItem = character.pos.distance(to: target.pos)
+            arrived = (character.isDestinationSet && character.distanceToTarget <= 10.0) ||
+                (distToItem >= minRing - 16.0 && distToItem <= minRing + 16.0)
+        } else {
+            let reachRadius = max(character.itemApproachOffset * character.stats.sizeScale + 12.0, 20.0)
+            arrived = (character.isDestinationSet && character.distanceToTarget <= 10.0) ||
+                character.pos.distance(to: target.pos) <= reachRadius
+        }
         if arrived {
             character.performItemAction(target, world: world)
         }

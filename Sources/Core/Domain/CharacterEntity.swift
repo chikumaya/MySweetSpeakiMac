@@ -437,6 +437,7 @@ public class CharacterEntity: Identifiable {
         emotion = .sad
         currentAction = "idle"
         applySelectedAsset(for: .dying, world: world, playSound: false)
+        _ = world.audio.playSound(fileName: "ヌンデ.mp3", pitch: stats.voicePitch)
         world.messages.logDeath(self)
         if world.highlightedCharId == id {
             dyingHighlightClearRemainingMs = 3000.0
@@ -780,7 +781,7 @@ public class CharacterEntity: Identifiable {
         applySelectedAsset(for: state, world: world)
     }
 
-    public func approachItem(_ item: ItemEntity, offset: Double = 100.0, world: GameWorld) {
+    public func approachItem(_ item: ItemEntity, offset: Double = 100.0, preferredAngle: Double? = nil, forceOutsideRadius: Bool = false, world: GameWorld) {
         state = .itemApproaching
         targetItem = item
         itemApproachOffset = offset
@@ -795,10 +796,20 @@ public class CharacterEntity: Identifiable {
 
         var dest = pos
         var nextFacingLeft = facingLeft
-        if dist <= effectiveOffset {
+        var faceImmediately = false
+        if forceOutsideRadius {
+            let angle = preferredAngle ?? (dist > 0.001 ? atan2(dy, dx) : Double(id % 12) * (.pi / 6.0))
+            let maxX = max(60.0, world.roomSize.width - 50.0)
+            let maxY = max(60.0, world.roomSize.height - 50.0)
+            dest = LogicalPoint(
+                x: min(maxX, max(50.0, item.pos.x + cos(angle) * effectiveOffset)),
+                y: min(maxY, max(50.0, item.pos.y + sin(angle) * effectiveOffset))
+            )
+        } else if dist <= effectiveOffset {
             if abs(item.pos.x - pos.x) > 1.0 {
                 nextFacingLeft = item.pos.x < pos.x
             }
+            faceImmediately = true
         } else if dist > 0 {
             dest = LogicalPoint(x: item.pos.x + (dx / dist) * effectiveOffset,
                                 y: item.pos.y + (dy / dist) * effectiveOffset)
@@ -808,7 +819,7 @@ public class CharacterEntity: Identifiable {
 
         onStateChanged(to: .itemApproaching, world: world)
         targetPos = dest
-        if dist <= effectiveOffset { facingLeft = nextFacingLeft }
+        if faceImmediately { facingLeft = nextFacingLeft }
         isDestinationSet = true
     }
 
@@ -820,6 +831,9 @@ public class CharacterEntity: Identifiable {
         stateElapsedMs = 0
         targetItem = nil
         onStateChanged(to: .itemAction, world: world)
+        if item.id == "DeathWimple", abs(item.pos.x - pos.x) > 1.0 {
+            facingLeft = item.pos.x < pos.x
+        }
     }
 
     public func findNearbyFood(world: GameWorld, range: Double? = nil) -> ItemEntity? {
@@ -896,7 +910,12 @@ public class CharacterEntity: Identifiable {
                 return true
             }
             if let picked = nearby.randomElement() {
-                approachItem(picked, world: world)
+                if picked.id == "DeathWimple" {
+                    let ringOffset = ItemSystem.deathWimpleRingRadius(for: self, item: picked) / max(0.1, stats.sizeScale)
+                    approachItem(picked, offset: ringOffset, forceOutsideRadius: true, world: world)
+                } else {
+                    approachItem(picked, world: world)
+                }
                 return
             }
         }
@@ -1176,7 +1195,7 @@ public final class BabySpeaki: CharacterEntity {
         isDestinationSet = false
     }
 
-    public override func approachItem(_ item: ItemEntity, offset: Double = 100.0, world: GameWorld) {
+    public override func approachItem(_ item: ItemEntity, offset: Double = 100.0, preferredAngle: Double? = nil, forceOutsideRadius: Bool = false, world: GameWorld) {
         // 赤ちゃんはアイテムへ接近しない
     }
 

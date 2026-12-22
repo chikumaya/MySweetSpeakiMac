@@ -15,6 +15,12 @@ public final class ItemSystem {
         missingSoundClaimedItems.removeAll()
     }
 
+    public static func deathWimpleRingRadius(for character: CharacterEntity, item: ItemEntity) -> Double {
+        let itemHalf = item.scaledSize * 0.5
+        let charClearance = max(character.stats.scaledSize * 0.5, character.stats.hitRadius)
+        return itemHalf + charClearance + 16.0 * character.stats.sizeScale
+    }
+
     public static func isPermanentPlaceableItem(_ def: ItemDefinition, id: String) -> Bool {
         def.isFood != true &&
         def.durability == nil &&
@@ -112,6 +118,7 @@ public final class ItemSystem {
         }
 
         let isFood = itemDef.isFood == true
+        var eligible: [CharacterEntity] = []
         for speaki in world.characters where speaki.hasEmotion {
             let dist = hypot(speaki.pos.x - x, speaki.pos.y - y)
             var baseRange = 500.0
@@ -122,9 +129,17 @@ public final class ItemSystem {
                 chance = speaki.stats.friendship / 50.0
             }
 
-            let range = isFood
-                ? world.playtestConfig.foodReactionRadius
-                : (speaki.stats.itemReactionRange(baseRange: baseRange) * world.playtestConfig.itemReactionRangeScale)
+            let range: Double
+            if isFood {
+                range = world.playtestConfig.foodReactionRadius
+            } else if id == "DeathWimple" {
+                range = max(
+                    speaki.stats.itemReactionRange(baseRange: baseRange) * world.playtestConfig.itemReactionRangeScale,
+                    world.playtestConfig.griefShockRadius
+                )
+            } else {
+                range = speaki.stats.itemReactionRange(baseRange: baseRange) * world.playtestConfig.itemReactionRangeScale
+            }
             guard dist <= range, Double.random(in: 0..<1) <= chance else { continue }
 
             if speaki.stats.friendship <= GameConstants.fearfulThreshold && !isFood { continue }
@@ -142,14 +157,48 @@ public final class ItemSystem {
             // おしゃべり(CHAT)中はアイテム配置では中断しない（「叩く」のみで中止）
             if world.social.isInChat(speaki) { continue }
 
-            if speaki.state.isGiftEvent || speaki.state == .itemApproaching || speaki.state == .itemAction {
-                speaki.pushStateStack(speaki.state)
-            }
-            if speaki.state.isSocial {
-                _ = world.social.cancelSocialInteraction(speaki, skipSelfReset: true)
-            }
+            eligible.append(speaki)
+        }
 
-            speaki.approachItem(item, offset: 50.0, world: world)
+        if id == "DeathWimple" {
+            eligible.sort {
+                atan2($0.pos.y - y, $0.pos.x - x) < atan2($1.pos.y - y, $1.pos.x - x)
+            }
+            let count = eligible.count
+            let baseAngle: Double = {
+                guard let first = eligible.first else { return 0.0 }
+                let dx = first.pos.x - x
+                let dy = first.pos.y - y
+                return hypot(dx, dy) > 0.001 ? atan2(dy, dx) : 0.0
+            }()
+            for (idx, speaki) in eligible.enumerated() {
+                if speaki.state.isGiftEvent || speaki.state == .itemApproaching || speaki.state == .itemAction {
+                    speaki.pushStateStack(speaki.state)
+                }
+                if speaki.state.isSocial {
+                    _ = world.social.cancelSocialInteraction(speaki, skipSelfReset: true)
+                }
+                let slotAngle = baseAngle + (2.0 * .pi / Double(max(1, count))) * Double(idx)
+                let ringRadius = Self.deathWimpleRingRadius(for: speaki, item: item)
+                speaki.approachItem(
+                    item,
+                    offset: ringRadius / max(0.1, speaki.stats.sizeScale),
+                    preferredAngle: slotAngle,
+                    forceOutsideRadius: true,
+                    world: world
+                )
+            }
+        } else {
+            for speaki in eligible {
+                if speaki.state.isGiftEvent || speaki.state == .itemApproaching || speaki.state == .itemAction {
+                    speaki.pushStateStack(speaki.state)
+                }
+                if speaki.state.isSocial {
+                    _ = world.social.cancelSocialInteraction(speaki, skipSelfReset: true)
+                }
+
+                speaki.approachItem(item, offset: 50.0, world: world)
+            }
         }
 
         return item
@@ -223,6 +272,20 @@ public final class ItemSystem {
 
     public func hasItemOnField(_ id: String) -> Bool {
         placedItems.contains { $0.id == id }
+    }
+
+    @discardableResult
+    public func removeDeathWimpleAt(x: Double, y: Double) -> Bool {
+        for idx in stride(from: placedItems.count - 1, through: 0, by: -1) {
+            let candidate = placedItems[idx]
+            if candidate.id == "DeathWimple" && candidate.isHit(x: x, y: y) {
+                let removed = placedItems.remove(at: idx)
+                world.clearGriefSadness(forDeceasedCharId: removed.sourceCharId)
+                world.scheduleAutoSave()
+                return true
+            }
+        }
+        return false
     }
 
     @discardableResult

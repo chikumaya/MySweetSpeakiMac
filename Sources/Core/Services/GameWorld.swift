@@ -264,7 +264,7 @@ public final class GameWorld {
             idx = min(idx - 1, characters.count - 1)
         }
 
-        _ = overlapResolver.resolveOverlaps(characters: characters, roomSize: roomSize, settings: overlapSettings, dtMs: dtMs)
+        _ = overlapResolver.resolveOverlaps(characters: characters, roomSize: roomSize, settings: overlapSettings, dtMs: dtMs, items: items.placedItems)
     }
 
     private func updateHappinessAndFeeder(dtMs: Double) {

@@ -185,10 +185,7 @@ public final class ItemSystem {
             case .transform(let tr):
                 if let spawnType = tr.isAdult {
                     let scale: Double? = GameConstants.wimpleItemIDs.contains(item.id) ? item.sizeScale : nil
-                    if let spawned = world.spawnCharacter(kindRaw: spawnType, x: item.pos.x, y: item.pos.y, explicitScale: scale),
-                       spawned.kind.isOverlapTarget {
-                        world.triggerPermittedPushOut()
-                    }
+                    _ = world.spawnCharacter(kindRaw: spawnType, x: item.pos.x, y: item.pos.y, explicitScale: scale)
                     world.scheduleAutoSave()
                     continue
                 } else if let nextId = tr.nextId {

@@ -89,10 +89,6 @@ public class CharacterEntity: Identifiable {
     public var socialSpeed: Double? = nil
     public var facingLeft: Bool = true
     public var isDestinationSet: Bool = false
-    public var bounceVx: Double = 0
-    public var bounceVy: Double = 0
-    public var collisionSlowdownRemainingMs: Double = 0.0
-    public static let collisionSlowdownDurationMs: Double = 900.0
 
     // 状態機械（State パターン）
     public var state: CharacterState = .idle
@@ -335,9 +331,6 @@ public class CharacterEntity: Identifiable {
         if pettingActiveRemainingMs > 0 {
             pettingActiveRemainingMs = max(0, pettingActiveRemainingMs - dtMs)
         }
-        if collisionSlowdownRemainingMs > 0 {
-            collisionSlowdownRemainingMs = max(0.0, collisionSlowdownRemainingMs - dtMs)
-        }
         if !friendNPCTouchCooldowns.isEmpty {
             for npcId in Array(friendNPCTouchCooldowns.keys) {
                 if let rem = friendNPCTouchCooldowns[npcId] {
@@ -383,11 +376,7 @@ public class CharacterEntity: Identifiable {
         }
 
         checkCriticalWail(world: world)
-        if isInteracting {
-            bounceVx = 0
-            bounceVy = 0
-            return
-        }
+        if isInteracting { return }
 
         if state != .dying {
             checkGiftEventInterruption(world: world)
@@ -399,41 +388,6 @@ public class CharacterEntity: Identifiable {
         }
 
         executeMovement(dtMs: dtMs)
-
-        // 衝突による跳ね返り速度の減衰積分（ドラッグ中・操作中・死亡時は無効）
-        if !isMovingByDrag && !isInteracting && state != .dying && !isPendingDeletion &&
-            (abs(bounceVx) > 0.5 || abs(bounceVy) > 0.5) {
-            let dtSec = dtMs / 1000.0
-            let maxX = max(40.0, world.roomSize.width - 40.0)
-            let maxY = max(40.0, world.roomSize.height - 40.0)
-            let nextX = pos.x + bounceVx * dtSec
-            let nextY = pos.y + bounceVy * dtSec
-            if nextX < 40.0 {
-                pos.x = 40.0
-                bounceVx = abs(bounceVx) * 0.5
-            } else if nextX > maxX {
-                pos.x = maxX
-                bounceVx = -abs(bounceVx) * 0.5
-            } else {
-                pos.x = nextX
-            }
-            if nextY < 40.0 {
-                pos.y = 40.0
-                bounceVy = abs(bounceVy) * 0.5
-            } else if nextY > maxY {
-                pos.y = maxY
-                bounceVy = -abs(bounceVy) * 0.5
-            } else {
-                pos.y = nextY
-            }
-            let decay = exp(-dtSec * 6.5)
-            bounceVx *= decay
-            bounceVy *= decay
-            if hypot(bounceVx, bounceVy) < 4.0 {
-                bounceVx = 0
-                bounceVy = 0
-            }
-        }
 
         // 空腹度進行（機嫌非依存・緩和レベルのみ連動）
         if hasHunger {
@@ -480,9 +434,6 @@ public class CharacterEntity: Identifiable {
         stopCriticalWail()
         targetItem = nil
         activeItem = nil
-        bounceVx = 0
-        bounceVy = 0
-        collisionSlowdownRemainingMs = 0
         world.messages.logDeath(self)
         if world.highlightedCharId == id {
             dyingHighlightClearRemainingMs = 3000.0
@@ -497,17 +448,7 @@ public class CharacterEntity: Identifiable {
         if state == .gameApproaching {
             speedBase = socialSpeed ?? min(5.5, baseSpeed * 1.35)
         }
-        if collisionSlowdownRemainingMs > 0 && state != .giftLeaving && state != .giftReturning {
-            let dur = max(1.0, CharacterEntity.collisionSlowdownDurationMs)
-            let progress = min(1.0, max(0.0, 1.0 - (collisionSlowdownRemainingMs / dur)))
-            let slowFactor = 0.20 + 0.80 * (progress * progress)
-            speedBase *= slowFactor
-        }
         return speedBase * stats.sizeScale
-    }
-
-    public func triggerCollisionSlowdown(durationMs: Double = CharacterEntity.collisionSlowdownDurationMs) {
-        collisionSlowdownRemainingMs = max(collisionSlowdownRemainingMs, durationMs)
     }
 
     private func executeMovement(dtMs: Double) {
@@ -543,40 +484,6 @@ public class CharacterEntity: Identifiable {
         }
     }
 
-    public func applyBounceImpulse(vx: Double, vy: Double) {
-        guard vx.isFinite, vy.isFinite else { return }
-        var nx = bounceVx + vx
-        var ny = bounceVy + vy
-        let maxSpeed = 420.0 * max(0.5, stats.sizeScale)
-        let mag = hypot(nx, ny)
-        if mag > maxSpeed && mag > 0 {
-            let ratio = maxSpeed / mag
-            nx *= ratio
-            ny *= ratio
-        }
-        bounceVx = nx
-        bounceVy = ny
-    }
-
-    public func redirectWalkAfterBounce(normalX: Double, normalY: Double, roomSize: (width: Double, height: Double)) {
-        guard state == .walking, !isInteracting, !isMovingByDrag else { return }
-        let baseAngle = atan2(normalY, normalX)
-        let angle = baseAngle + Double.random(in: -0.42...0.42)
-        let dist = Double.random(in: 140.0...260.0) * stats.sizeScale
-        let minX = 50.0
-        let maxX = max(60.0, roomSize.width - 50.0)
-        let minY = 50.0
-        let maxY = max(60.0, roomSize.height - 50.0)
-        targetPos = LogicalPoint(
-            x: min(maxX, max(minX, pos.x + cos(angle) * dist)),
-            y: min(maxY, max(minY, pos.y + sin(angle) * dist))
-        )
-        isDestinationSet = true
-        if abs(targetPos.x - pos.x) > 1.0 {
-            facingLeft = targetPos.x < pos.x
-        }
-    }
-
     public func onStateChanged(to newState: CharacterState, world: GameWorld) {
         world.messages.logStateChange(self)
 
@@ -585,11 +492,6 @@ public class CharacterEntity: Identifiable {
         }
         if newState != .itemApproaching && !stateStack.contains(.itemApproaching) {
             targetItem = nil
-        }
-        if newState == .giftLeaving || newState == .giftSearching || newState == .giftReturning {
-            bounceVx = 0
-            bounceVy = 0
-            collisionSlowdownRemainingMs = 0
         }
 
         stateElapsedMs = 0
@@ -1104,9 +1006,6 @@ public class CharacterEntity: Identifiable {
     public func destroy() {
         stopCurrentVoice()
         stopCriticalWail()
-        bounceVx = 0
-        bounceVy = 0
-        collisionSlowdownRemainingMs = 0
         targetItem = nil
         activeItem = nil
         carryingItem = nil

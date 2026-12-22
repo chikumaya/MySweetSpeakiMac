@@ -1,6 +1,6 @@
 # MySweetSpeakiMac 開発引き継ぎドキュメント
 
-最終更新: 2026-12-22（基準タグ: `v0.1.0-alpha` / コミット: `8a6699b`）
+最終更新: 2026-12-22（最新コミット: `19f757b` / 基準タグ: `v0.1.0-alpha`, `v0.1.1-alpha`）
 
 ---
 
@@ -39,10 +39,16 @@
 | **ネイティブ macOS 移植** | Web（HTML / CSS / JS + WebAudio + `localStorage`） | Swift / SwiftUI / SpriteKit（Metal）/ AVFoundation + JSON ファイル保存（`~/Library/Application Support/MySweetSpeaki/save_v1.json`） |
 | **機嫌（`mood`）の定義刷新** | 蓄積パラメータ型（好感度とは独立に増減・自然減衰） | **好感度の時間微分 `d(friendship)/dt`** へ変更（好感度は機嫌の時間積分）。表情・Voice は `mood` パラメータで決定（詳細は §6.1） |
 | **空腹度と機嫌の因果逆転** | 好感度・機嫌が空腹度減少速度に影響 | 空腹度減少は機嫌非依存の一定値（緩和 Lv のみ連動）とし、逆に **空腹度 `< 30` が機嫌 `-1.0/秒`（下限 `-50`）へ影響** する仕様に変更（詳細は §6.1 / §6.2） |
-| **α/β プレイテスト調整機能** | 固定値・一度緩和すると戻せない・永続アイテム/NPCは無制限 | ポーシャー給餌トリガー可変化（`30%` 固定 → `5〜80%`）、緩和 Lv の任意引き下げ・調整、永続アイテムの消費化（回数上限・`残N` バッジ）、NPC 行動回数制限と3種の再登場ルール、反復回避メモリ・アイテム飽き・待機時間ゆらぎ、仲間の死による悲嘆ショック、プリセット（標準 / 観賞魚 / シビア）＆ JSON エクスポートを追加（詳細は §6.3） |
-| **キャラ音量分離と設定 UI 集約** | キャラ個別音量なし、設定がフッター・個別パネルに分散 | BGM とは独立した **キャラ音量・ミュート調整** を追加し、一括サイズ・重なり制限・おしゃべり・音量を「バランス・設定調整」パネル（5タブ）へ集約してサイドバーフッターを整理（詳細は §6.3 / §6.4） |
+| **α/β プレイテスト調整機能** | 固定値・一度緩和すると戻せない・永続アイテム/NPCは無制限 | ポーシャー給餌トリガー可変化（`30%` 固定 → `5〜80%`）、**餌に反応する範囲（`foodReactionRadius` `100〜2000px`、既定 `500px`）**、緩和 Lv の任意引き下げ・調整、永続アイテムの消費化（回数上限・`残N` バッジ）、NPC 行動回数制限と3種の再登場ルール、反復回避メモリ・アイテム飽き・待機時間ゆらぎ、仲間の死による悲嘆ショック、プリセット（標準 / 観賞魚 / シビア）＆ JSON エクスポートを追加（詳細は §6.3） |
+| **キャラ音量分離と設定 UI 集約** | キャラ個別音量なし、設定がフッター・個別パネルに分散 | BGM とは独立した **キャラ音量・ミュート調整** を追加。一括サイズを **「スピキ一括（`Wimple` 含む）」と「NPC・アイテム一括」の 2 スライダ** へ分割し、サイドバーの個別サイズスライダを廃止。重なり制限・おしゃべり・音量・プレイテスト項目を「バランス・設定調整」パネル（種類別 5 タブ、幅 `430pt`）へ集約してサイドバーフッターを整理（詳細は §6.3 / §6.4） |
+| **観察ウィンドウ 60 秒自動切替** | 手動選択のみ | 観察ウィンドウ表示中、生存プレイアブルから **60 秒ごとに別個体へランダム自動切替**（手動選択時はタイマーリセット、ヘッダに切替トグル＆残り秒表示） |
+| **`慟哭.mp3` の発動条件変更** | 死亡時に 1 回再生（`v0.1.1-alpha` で死亡時 2 回） | **空腹度 `< 2.0` または好感度 `< -48.0`** の生存中に連続ループ再生し、条件解除または死亡・破棄で即停止する仕様へ変更（`v0.1.1-alpha` が死亡時 2 回再生のロールバック点） |
+| **表情上書き条件の追加・変更** | 死亡演出中は直前表情のまま、消失時は `sad` 画像 | **死亡演出中（`.dying`）** は無音で `.sad`＋黒ブレンド、**怯え（`friendship <= -31`）** は `mood` に関わらず `.sad`、**アイテム消失時（`ITEM.missing`）** は `.normal` 表情（`speaki_normal_idle_1.png`）へ変更（詳細は §6.1） |
+| **アイテム消失時の移動後リアクション** | 到達前でも即座に消失リアクション | 追跡中に消失しても即座には止まらず、**消失地点まで移動・到達してから** `ITEM.missing`（`スピキガドコジャ.mp3`）を実行 |
+| **`DeathWimple` と悲嘆ショックの連動** | 固定 `10 秒` で赤ちゃんスピキへ変化、削除しても悲しみ継続 | 赤ちゃんスピキへの変化時間を **`griefSadDurationSec` に連動**。`DeathWimple` を右クリック削除すると対応する悲嘆ショック（`ally_death_<id>`）と `😢` 絵文字を即解除 |
+| **プラスチック探索の画面外完全退出** | 固定 `±100px` へ移動（拡大時に見切れ残存） | 拡大サイズでも完全に描画範囲外へ出る退出マージン（`max(160, scaledSize * 0.75 + 120)`）を適用し、押し出し対象からギフト移動系を除外、`giftSearching` 中は非表示化 |
 | **長時間稼働向け診断ログ** | なし | `.diagnostics/diagnostics.jsonl` への 60 秒ハートビート・異常記録ロガー（`DiagnosticsLogger`）を追加（詳細は §8） |
-| **安定化・バグ対策ガード** | —（ネイティブ移植・長時間稼働で顕在化した課題） | 24ch 音声プールでのリーク防止、赤ちゃん無音時の連打抑制、怯え速度上限・隠れ家振動防止、120Hz ランダム振動正規化、`game_approaching` 40秒スタック防止を実装（詳細は §7） |
+| **安定化・バグ対策ガード** | —（ネイティブ移植・長時間稼働で顕在化した課題） | 24ch 音声プールでのリーク防止（`AVVoiceHandle.setStopAction` 競合対策含む）、赤ちゃん無音時の連打抑制、怯え速度上限・隠れ家振動防止、120Hz ランダム振動正規化、`game_approaching` 40秒スタック防止、アイテム接近時の到達半径判定（`itemApproachOffset`）および `targetItem` / `activeItem` / `carryingItem` 強参照化（ARC 解放対策）を実装（詳細は §7） |
 
 > **継続開発時のチェック**: 新たに仕様を変更する場合は、**「元の `fus-ro-dah.github.io` 版からの明示的な差分」** としてこの表（§2.2）と `Tests/VerifyNativeGame.swift` に必ず追記してください。意図しない差分は回帰バグとして扱います。
 
@@ -52,8 +58,10 @@
 
 - **リポジトリ**: `https://github.com/chikumaya/MySweetSpeakiMac`（リモート `origin`: `git@github.com:chikumaya/MySweetSpeakiMac.git`、SSH 認証済み）
 - **デフォルトブランチ**: `main`（`origin/main` 追跡設定済み）
-- **基準コミット**: `8a6699b`（244ファイル）
-- **ロールバック用タグ**: `v0.1.0-alpha`（`8a6699bfd4438c7b41bb9e1ffd8be1466370c607` を指す注釈付きタグ）
+- **基準コミット**: `8a6699b`（244ファイル）／ **最新コミット**: `19f757b`
+- **ロールバック用タグ**:
+  - `v0.1.0-alpha`（`8a6699bfd4438c7b41bb9e1ffd8be1466370c607`：初期 α ベースライン）
+  - `v0.1.1-alpha`（`8d4ad5f`：`慟哭.mp3` 閾値変更実験前のロールバック点。死亡時黒化・死亡時 `慟哭.mp3` ×2・60秒観察切替まで）
 - **`.gitignore` 除外対象**:
   - `MySweetSpeaki.app/`、`.build/`、`.build-native/`、`.swiftpm/`、`DerivedData/`
   - `.diagnostics/`（ソークテスト用 JSONL ログ）
@@ -82,7 +90,7 @@ open MySweetSpeaki.app
 MySweetSpeakiMac/
 ├── Package.swift                 # SwiftPM 定義 (macOS 13+, SpeakiCore / MySweetSpeaki)
 ├── build_app.sh                  # swiftc 直ビルド + MySweetSpeaki.app バンドル生成 + ad-hoc 署名
-├── run_tests.sh                  # SpeakiCore ヘッドレス検証ランナー (21スイート)
+├── run_tests.sh                  # SpeakiCore ヘッドレス検証ランナー (25スイート)
 ├── .gitignore
 ├── Tools/
 │   └── export_catalog.mjs        # Web 版からカタログを生成する補助スクリプト
@@ -91,7 +99,7 @@ MySweetSpeakiMac/
 │   ├── game_catalog.json         # 全キャラアセット・アイテム・ショップ・メッセージ定義
 │   └── assets/                   # 画像・GIF・背景・説明画像・BGM・ボイス MP3 (全58音声 44.1kHz 2ch)
 ├── Tests/
-│   └── VerifyNativeGame.swift    # 21項目のヘッドレス自動検証テスト
+│   └── VerifyNativeGame.swift    # 25項目のヘッドレス自動検証テスト
 └── Sources/
     ├── Core/                     # SpeakiCore (UI非依存、ヘッドレス実行可能)
     │   ├── Models/
@@ -142,7 +150,7 @@ MySweetSpeakiMac/
 
 ### 主要コマンド
 ```bash
-# 1. ヘッドレス検証テスト実行 (21/21 スイート)
+# 1. ヘッドレス検証テスト実行 (25/25 スイート)
 DEVELOPER_DIR=/Library/Developer/CommandLineTools ./run_tests.sh
 
 # 2. ネイティブアプリビルド (MySweetSpeaki.app 生成 & ad-hoc 署名)
@@ -160,7 +168,7 @@ pgrep -fl MySweetSpeaki
 
 ---
 
-## 6. 現行コア仕様（`v0.1.0-alpha` 確定済み）
+## 6. 現行コア仕様（`19f757b` 時点確定済み）
 
 ### 6.1 機嫌（`mood`）＝ 好感度の時間微分 `d(friendship)/dt`
 実装: `GameConstants.swift` / `CharacterStats.swift`（`MoodModifier`, `computeCurrentMood`, `integrateMood`, `emotionForCurrentMood`）
@@ -183,7 +191,12 @@ pgrep -fl MySweetSpeaki
   - `mood > 0.01` → `.happy`
   - `mood < -0.55` → `.sad`
   - `-0.55 <= mood <= 0.01` → `.normal`（既定 `-0.5` は `.normal`）
-- 絶望死の判定閾値は `friendship <= -49.5`（`idle` / `walking` 時のみ `.dying` へ遷移、`慟哭.mp3` 再生、3秒後に `DeathWimple` 生成）。
+- **表情上書き条件**:
+  - 死亡演出中（`.dying`）: 無音で `.sad`（`sad` アイドル画像）＋黒ブレンド
+  - 怯え（`friendship <= -31.0`）: `mood` に関わらず `.sad`
+  - アイテム消失時（`ITEM.missing`）: `.normal`（`speaki_normal_idle_1.png`）
+- **危機時の `慟哭.mp3` ループ**: 空腹度 `< 2.0` または好感度 `< -48.0` の生存中に連続ループ再生し、条件解除または死亡・破棄で即停止（NPC 除外）。
+- 絶望死の判定閾値は `friendship <= -49.5`（`idle` / `walking` 時のみ `.dying` へ遷移、3秒後に `DeathWimple` 生成）。`DeathWimple` は `griefSadDurationSec` 秒で赤ちゃんスピキへ変化し、右クリック削除で対応する悲嘆ショックと `😢` を即解除。
 - `PLAY_PUMPKIN` / `HAPPY_DANCE` / `SOOTHE` / `BABY_CARE` / `GIVE_CANDY` / `CRYING` などのポジティブ交流も時限 `MoodModifier` で統合済みです（例: `BABY_CARE` は `+2.5/秒 × 2秒 = +5.0`）。
 
 ### 6.2 空腹度減少仕様
@@ -192,17 +205,18 @@ pgrep -fl MySweetSpeaki
 - `BabyDecayPolicy` / `NPCDecayPolicy`: `0.0/秒`。
 
 ### 6.3 統合「バランス・設定調整」パネル（`TuningPanelsView.swift`）
-従来の個別ポップオーバー（重なり / おしゃべり）とサイドバーフッターの設定行を統合し、5タブ化済みです。
+従来の個別ポップオーバー（重なり / おしゃべり）とサイドバーフッターの設定行を統合し、種類別 5 タブ（幅 `430pt`、小見出し＋区切り線）に再配置済みです。
 
-1. **基本・音量**（初期表示）: BGM 音量/ミュート、キャラ音量/ミュート、一括サイズ（`100〜400%`）、重なり制限（4プリセット＋3詳細スライダ）、おしゃべり（5プリセット＋頻度 `0〜500%`＋機嫌上昇 `+1〜+10/秒`）
-2. **育成・給餌**: ポーシャー給餌トリガー空腹度（`5〜80%`）、解放状況に関わらず緩和 Lv 自由調整トグル、`hungerDecay` / `affectionDecay` / `cooldownReduction` の適用 Lv 調整
-3. **消費・NPC**: 永続アイテム使用回数上限（`0=無制限`、フィールド上に `残N` バッジ表示）、ポーシャー / ともだちNPC 行動回数上限（`0=常駐`）、NPC 再登場ルール（`自動復帰` / `手動再呼出` / `プラ消費`）
-4. **反応・ゆらぎ**: 直近リアクション重複回避数（`0〜5`）、同じアイテムへの飽き時間・興味減衰率、散歩中のアイテム興味確率、反応距離倍率、待機時間最小/最大
-5. **死の重み**: 悲嘆ショック ON/OFF、届く範囲、悲しみ持続時間 `m秒`（効果サマリ `機嫌 -2.5/秒 × m秒` 表示）、累計お別れ数
+1. **表示・音量**（初期表示）: **音量**（BGM／キャラ個別音量・ミュート）、**一括サイズ**（`スピキ一括`＝`globalCharScale`／`Wimple` 含む、`NPC・アイテム一括`＝`globalNPCItemScale`、各 `100〜400%`）、**重なり制限**（4プリセット＋3詳細スライダ：最小距離比率・押し出しの強さ `5〜100%`・上下の余裕比率）
+2. **スピキ行動**: **おしゃべり**（5プリセット＋頻度 `0〜500%`＋機嫌上昇 `+1〜+10/秒`）、**自律行動・ゆらぎ**（待機時間 最小／最大・直近リアクション重複回避数 `0〜5`）、**ステータス減衰**（解放状況に関わらず緩和 Lv 自由調整トグル・`hungerDecay`／`affectionDecay` 適用 Lv）
+3. **アイテム・餌**: **反応範囲・興味**（餌に反応する範囲 `100〜2000px`・アイテム反応距離倍率（餌以外）・散歩中のアイテム興味確率）、**飽き（単調化防止）**（飽き時間・興味減衰率）、**消費・リロード**（永続アイテム使用回数上限 `0=無制限`・`cooldownReduction`）
+4. **NPC**: **ポーシャー給餌**（給餌トリガー空腹度 `5〜80%`・給餌回数上限 `0=常駐`）、**ともだちNPC・帰宅復帰**（行動回数上限・再登場ルール `自動復帰`／`手動再呼出`／`プラ消費`・自動復帰 CD／プラ消費）、**NPC稼働・復帰状況**
+5. **死・お別れ**: **仲間の死・悲嘆ショック**（有効トグル・届く範囲・悲しみ持続時間 `m秒`・効果＆ `DEATHウィンプル` 説明・累計お別れ数）
 
 - プリセット: `標準`（`vanilla`） / `観賞魚`（`aquarium`） / `シビア`（`strict`）
 - JSON エクスポート: パネル右上の「JSONコピー」から `playtestConfig` / `globalCharScale` / `overlapSettings` / `chatGain` / `chatFrequency` / `bgmVolume` / `voiceVolume` をクリップボードへ出力可能。
 - サイドバーフッターは「バランス・設定調整」「保存」「データ初期化」「開発メモ・引用」の2行構成に整理済み。
+- スピキ一覧・NPC一覧カードの個別「大きさ」スライダは廃止済み（一括サイズ 2 スライダで統一管理）。
 - スピキ一覧カードの `機嫌` バーは `-5.0 ... +5.0/s` スケールで表示（`%+0.1f`）。
 
 ### 6.4 音声サービス仕様（`AudioService.swift`）
@@ -213,7 +227,7 @@ pgrep -fl MySweetSpeaki
 
 ### 6.5 セーブデータ仕様（`SaveService.swift` / `SaveModels.swift`）
 - 保存先: `~/Library/Application Support/MySweetSpeaki/save_v1.json`（5秒毎オートセーブ＋変更時 0.4秒デバウンス保存＋終了時保存）
-- 後方互換性: `playtestConfig` / `totalDeathCount` / `npcNeedsPlasticResummon` は `Optional` として旧セーブも復号可能。
+- 後方互換性: `globalNPCItemScale` / `playtestConfig` / `totalDeathCount` / `npcNeedsPlasticResummon` は `Optional`、`PlaytestConfig` は `decodeIfPresent` 付き `init(from:)`（`foodReactionRadius` 既定 `500.0` 等）により旧セーブも復号可能。
 - **注意**: `PlaytestConfig` 内の `griefMoodLoss` / `griefFriendshipLoss` は既存セーブ互換のためフィールドとして残していますが、現行の悲嘆ショック計算は `allyDeathMoodRate (-2.5) × griefSadDurationSec` 固定を使用しています。
 
 ---
@@ -227,6 +241,9 @@ pgrep -fl MySweetSpeaki
 | 音声が重なると途切れる | `AudioChannel.currentHandle` の `weak` 参照による `isBusy` 永久リーク（16ch 枯渇） | `AVVoiceHandle` 強参照＋`currentToken` 管理＋`NSLock`＋24ch 化 | Suite `[20/21]` |
 | モーション・速度の異常高速化 | 赤ちゃん無音時の毎フレーム `onStateChanged` 連打、怯え逃走速度 `8.0` ＆隠れ家での押し出し往復、120Hz でのランダム振動毎フレーム更新 | 赤ちゃん待機 `1500ms` 抑制、逃走速度 `5.0`・接近上限 `5.5`・隠れ家再発動 `1200ms` ＆余裕半径、`vibrate`/`frantic`/`violent`/`glitch` の ~30Hz 正規化、`didMove` での `lastUpdateTime` リセット | Suite `[21/21]` |
 | `game_approaching` 40秒スタック（旧ログ66回） | 片方が到着した瞬間に相手の `onStateChanged(.gameReaction)` を先走って呼び、相手の `isDestinationSet` を消していた | 到着した側のみ `.gameReaction` へ遷移させ、相手は目的地を維持して自力で到着する方式へ修正 | Suite `[21/21]` |
+| `AVVoiceHandle.setStopAction` 競合によるチャンネル解放漏れ | 停止と停止クロージャ設定の競合で `isBusy` が残り得る | `NSLock` 下で `setStopAction` が `Bool` を返し、失敗時は即チャンネル解放 | Suite `[20/21]` |
+| 複数スピキがアイテム接近中に押し出され全員獲得不能 | `targetPos` への `10px` 到着判定のみに依存していた | `itemApproachOffset` に基づくアイテム本体距離での到達判定を追加 | Suite `[24/25]` |
+| アイテム消失時の `スピキガドコジャ.mp3` 無音・`DeathWimple` 孵化後の哀悼継続 | `targetItem` / `activeItem` / `carryingItem` が `weak var` で、`placedItems` 削除と同時に ARC 解放されていた | `ItemEntity.carriedBy` が `weak` で循環参照がないため 3 プロパティを強参照化し、状態遷移・死亡・破棄で解放 | Suite `[24/25]` |
 
 ---
 
@@ -249,7 +266,7 @@ pgrep -fl MySweetSpeaki
 
 ### 変更時の標準ワークフロー
 1. `Sources/Core` または `Sources/App` を編集（バランス定数や微分ルールを変えた場合は `VerifyNativeGame.swift` も更新）
-2. `DEVELOPER_DIR=/Library/Developer/CommandLineTools ./run_tests.sh` で **21/21** 通過を確認
+2. `DEVELOPER_DIR=/Library/Developer/CommandLineTools ./run_tests.sh` で **25/25** 通過を確認
 3. `DEVELOPER_DIR=/Library/Developer/CommandLineTools ./build_app.sh` で再ビルドし、`otool` / `codesign` を確認
 4. アプリを再起動して数時間デスクトップ稼働させ、`.diagnostics/diagnostics.jsonl` と体感を確認
 5. 節目ごとにコミット＋タグ付け（例: `v0.1.1-alpha`）して `git push origin main --follow-tags`

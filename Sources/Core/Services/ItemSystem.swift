@@ -283,7 +283,7 @@ public final class ItemSystem {
                 minFriendship: GameConstants.naturalDecayMin
             )
             character.refreshMoodNow(world: world)
-            character.emotion = character.stats.emotionForCurrentMood()
+            character.emotion = .normal
             character.currentAction = "idle"
             character.actionDurationMs = 3000.0
             let firstClaim = missingSoundClaimedItems.insert(item.uuid).inserted

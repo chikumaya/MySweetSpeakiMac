@@ -434,6 +434,9 @@ public class CharacterEntity: Identifiable {
         stopCriticalWail()
         targetItem = nil
         activeItem = nil
+        emotion = .sad
+        currentAction = "idle"
+        applySelectedAsset(for: .dying, world: world, playSound: false)
         world.messages.logDeath(self)
         if world.highlightedCharId == id {
             dyingHighlightClearRemainingMs = 3000.0
@@ -575,22 +578,29 @@ public class CharacterEntity: Identifiable {
         case .giftTimeout:
             emotion = .sad
             currentAction = "gifttimeout"
+        case .dying:
+            emotion = .sad
+            currentAction = "idle"
         default: break
         }
     }
 
-    public func updateBaseEmotion() {
-        guard hasEmotion else {
-            emotion = .normal
-            return
+    public func desiredBaseEmotion() -> EmotionKind {
+        guard hasEmotion else { return .normal }
+        if stats.friendship <= GameConstants.fearfulThreshold {
+            return .sad
         }
-        emotion = stats.emotionForCurrentMood()
+        return stats.emotionForCurrentMood()
+    }
+
+    public func updateBaseEmotion() {
+        emotion = desiredBaseEmotion()
     }
 
     private func updateAppearanceByStatus(world: GameWorld) {
         guard hasEmotion, state != .dying else { return }
         if state == .idle || state == .walking || state == .itemApproaching {
-            let desired = stats.emotionForCurrentMood()
+            let desired = desiredBaseEmotion()
             if desired != emotion {
                 emotion = desired
                 applySelectedAsset(for: state, world: world)
@@ -598,7 +608,7 @@ public class CharacterEntity: Identifiable {
         }
     }
 
-    public func applySelectedAsset(for st: CharacterState, world: GameWorld) {
+    public func applySelectedAsset(for st: CharacterState, world: GameWorld, playSound: Bool = true) {
         stopCurrentVoice()
 
         let isPerf = [
@@ -721,7 +731,7 @@ public class CharacterEntity: Identifiable {
 
         let suppress = isMissing && suppressMissingItemSound
         suppressMissingItemSound = false
-        if !suppress {
+        if playSound && !suppress {
             playAssetSound(chosen, world: world)
         }
     }

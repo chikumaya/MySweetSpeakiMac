@@ -849,7 +849,8 @@ func runAllTests() throws {
             _ = world.items.removeItem(vanished)
             sMiss.performItemAction(vanished, world: world)
             assertNear(sMiss.stats.mood, -1.0, tol: 0.05, "Missing item must set mood=-1.0")
-            assertTrue(sMiss.emotion == .sad, "Missing item mood=-1.0 must show .sad")
+            assertTrue(sMiss.emotion == .normal, "Missing item must override emotion to .normal (got \(sMiss.emotion))")
+            assertTrue(sMiss.currentAsset?.imagefile == "speaki_normal_idle_1.png", "Missing item must use normal idle image (got \(sMiss.currentAsset?.imagefile ?? "nil"))")
             stepWorld(world, seconds: 2.0)
             assertNear(sMiss.stats.friendship, -2.0, tol: 0.1, "Missing item -1.0/s * 2s = -2.0")
         }
@@ -860,6 +861,28 @@ func runAllTests() throws {
             let sStarve = world.spawnCharacter(kindRaw: "speaki", x: 700, y: 200, friendship: -40.0, hunger: 20.0)!
             stepWorld(world, seconds: 10.0)
             assertTrue(sStarve.stats.friendship <= -49.5 && sStarve.state == .dying, "Hungry sustained -1.0/s must break past -40 toward -50 despair (friendship=\(sStarve.stats.friendship), state=\(sStarve.state))")
+        }
+
+        // (g) 表情上書き：怯え（friendship <= -31）は mood が normal/happy でも .sad、死亡演出中は無音で .sad
+        do {
+            let (world, audio) = makeTestWorld(catalog: catalog)
+            let sFear = world.spawnCharacter(kindRaw: "speaki", x: 300, y: 300, friendship: -35.0, hunger: 80.0)!
+            assertTrue(sFear.emotion == .sad, "Fearful speaki at baseline mood=-0.5 must be .sad (got \(sFear.emotion))")
+            sFear.stats.addMoodModifier(source: "test_happy", ratePerSec: 3.0, durationSec: 3.0)
+            sFear.refreshMoodNow(world: world)
+            sFear.updateBaseEmotion()
+            assertTrue(sFear.stats.mood > 0 && sFear.emotion == .sad, "Fearful speaki must stay .sad even when mood is positive (mood=\(sFear.stats.mood), emo=\(sFear.emotion))")
+
+            let sDie = world.spawnCharacter(kindRaw: "speaki", x: 600, y: 300, friendship: 0.0, hunger: 0.01)!
+            sDie.stats.addMoodModifier(source: "test_happy", ratePerSec: 3.0, durationSec: 5.0)
+            sDie.refreshMoodNow(world: world)
+            sDie.updateBaseEmotion()
+            audio.playedSounds.removeAll()
+            stepWorld(world, seconds: 0.1)
+            assertTrue(sDie.state == .dying, "Starving speaki must enter .dying")
+            assertTrue(sDie.emotion == .sad, "Dying speaki must override emotion to .sad even with positive mood (got \(sDie.emotion))")
+            assertTrue(sDie.currentAsset?.imagefile?.contains("_sad_") == true, "Dying speaki must select a sad idle image (got \(sDie.currentAsset?.imagefile ?? "nil"))")
+            assertTrue(audio.playedSounds.isEmpty, "Entering .dying must NOT play any extra voice sound (got \(audio.playedSounds))")
         }
     }
     print("✓ [19/21] Derivative/integral mood full spec & emotion mapping passed")

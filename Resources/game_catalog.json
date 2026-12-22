@@ -805,7 +805,7 @@
           ],
           "missing": [
             {
-              "imagefile": "speaki_sad_idle_1.png",
+              "imagefile": "speaki_normal_idle_1.png",
               "soundfile": "スピキガドコジャ.mp3",
               "text": "ｱｰｰｳ...",
               "movePattern": "bounce"
@@ -1441,7 +1441,7 @@
           ],
           "missing": [
             {
-              "imagefile": "speaki_sad_idle_1.png",
+              "imagefile": "speaki_normal_idle_1.png",
               "soundfile": "スピキガドコジャ.mp3",
               "text": "ｱｰｰｳ...",
               "movePattern": "shake"

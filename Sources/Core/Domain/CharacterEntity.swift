@@ -91,6 +91,8 @@ public class CharacterEntity: Identifiable {
     public var isDestinationSet: Bool = false
     public var bounceVx: Double = 0
     public var bounceVy: Double = 0
+    public var collisionSlowdownRemainingMs: Double = 0.0
+    public static let collisionSlowdownDurationMs: Double = 900.0
 
     // 状態機械（State パターン）
     public var state: CharacterState = .idle
@@ -333,6 +335,9 @@ public class CharacterEntity: Identifiable {
         if pettingActiveRemainingMs > 0 {
             pettingActiveRemainingMs = max(0, pettingActiveRemainingMs - dtMs)
         }
+        if collisionSlowdownRemainingMs > 0 {
+            collisionSlowdownRemainingMs = max(0.0, collisionSlowdownRemainingMs - dtMs)
+        }
         if !friendNPCTouchCooldowns.isEmpty {
             for npcId in Array(friendNPCTouchCooldowns.keys) {
                 if let rem = friendNPCTouchCooldowns[npcId] {
@@ -477,6 +482,7 @@ public class CharacterEntity: Identifiable {
         activeItem = nil
         bounceVx = 0
         bounceVy = 0
+        collisionSlowdownRemainingMs = 0
         world.messages.logDeath(self)
         if world.highlightedCharId == id {
             dyingHighlightClearRemainingMs = 3000.0
@@ -491,7 +497,17 @@ public class CharacterEntity: Identifiable {
         if state == .gameApproaching {
             speedBase = socialSpeed ?? min(5.5, baseSpeed * 1.35)
         }
+        if collisionSlowdownRemainingMs > 0 && state != .giftLeaving && state != .giftReturning {
+            let dur = max(1.0, CharacterEntity.collisionSlowdownDurationMs)
+            let progress = min(1.0, max(0.0, 1.0 - (collisionSlowdownRemainingMs / dur)))
+            let slowFactor = 0.20 + 0.80 * (progress * progress)
+            speedBase *= slowFactor
+        }
         return speedBase * stats.sizeScale
+    }
+
+    public func triggerCollisionSlowdown(durationMs: Double = CharacterEntity.collisionSlowdownDurationMs) {
+        collisionSlowdownRemainingMs = max(collisionSlowdownRemainingMs, durationMs)
     }
 
     private func executeMovement(dtMs: Double) {
@@ -569,6 +585,11 @@ public class CharacterEntity: Identifiable {
         }
         if newState != .itemApproaching && !stateStack.contains(.itemApproaching) {
             targetItem = nil
+        }
+        if newState == .giftLeaving || newState == .giftSearching || newState == .giftReturning {
+            bounceVx = 0
+            bounceVy = 0
+            collisionSlowdownRemainingMs = 0
         }
 
         stateElapsedMs = 0
@@ -889,8 +910,10 @@ public class CharacterEntity: Identifiable {
         onStateChanged(to: .itemAction, world: world)
     }
 
-    public func findNearbyFood(world: GameWorld, range: Double = 500.0) -> ItemEntity? {
-        let effective = stats.itemReactionRange(baseRange: range) * world.playtestConfig.itemReactionRangeScale
+    public func findNearbyFood(world: GameWorld, range: Double? = nil) -> ItemEntity? {
+        let effective = range.map {
+            stats.itemReactionRange(baseRange: $0) * world.playtestConfig.itemReactionRangeScale
+        } ?? world.playtestConfig.foodReactionRadius
         let candidates = world.items.placedItems.filter { it in
             guard world.catalog.items[it.id]?.isFood == true else { return false }
             return pos.distance(to: it.pos) <= effective
@@ -905,7 +928,8 @@ public class CharacterEntity: Identifiable {
         isDestinationSet = true
 
         if state == .giftLeaving {
-            targetPos = LogicalPoint(x: pos.x < w / 2 ? -100 : w + 100, y: pos.y)
+            let offscreenMargin = max(160.0, stats.scaledSize * 0.75 + 120.0)
+            targetPos = LogicalPoint(x: pos.x < w / 2 ? -offscreenMargin : w + offscreenMargin, y: pos.y)
             return
         }
         if state == .giftReturning {
@@ -948,10 +972,12 @@ public class CharacterEntity: Identifiable {
             let searchRange = stats.itemReactionRange(baseRange: 500.0) * world.playtestConfig.itemReactionRangeScale
             let penalty = world.playtestConfig.itemBoredomPenalty
             let nearby = world.items.placedItems.filter { it in
-                guard pos.distance(to: it.pos) <= searchRange else { return false }
-                if stats.hunger >= 90 && world.catalog.items[it.id]?.isFood == true { return false }
+                let isFood = (world.catalog.items[it.id]?.isFood == true)
+                let effectiveRange = isFood ? world.playtestConfig.foodReactionRadius : searchRange
+                guard pos.distance(to: it.pos) <= effectiveRange else { return false }
+                if stats.hunger >= 90 && isFood { return false }
                 if stats.friendship < 20 && it.id == "MasterStatue" { return false }
-                if it.id != "DeathWimple", world.catalog.items[it.id]?.isFood != true,
+                if it.id != "DeathWimple", !isFood,
                    itemBoredomRemainingMs[it.uuid] != nil, penalty > 0 {
                     if Double.random(in: 0..<1) < penalty { return false }
                 }
@@ -1080,6 +1106,7 @@ public class CharacterEntity: Identifiable {
         stopCriticalWail()
         bounceVx = 0
         bounceVy = 0
+        collisionSlowdownRemainingMs = 0
         targetItem = nil
         activeItem = nil
         carryingItem = nil

@@ -26,7 +26,8 @@ public final class OverlapResolver {
         guard settings.minDistanceRatio > 0.001 else { return 0 }
 
         let targets = characters.filter {
-            $0.kind.isOverlapTarget && !$0.isPendingDeletion && $0.state != .dying
+            $0.kind.isOverlapTarget && !$0.isPendingDeletion && $0.state != .dying &&
+            $0.state != .giftLeaving && $0.state != .giftSearching && $0.state != .giftReturning
         }
         guard targets.count >= 2 else { return 0 }
 
@@ -134,7 +135,8 @@ public final class OverlapResolver {
         guard settings.minDistanceRatio > 0.001 else { return 0 }
 
         let targets = characters.filter {
-            $0.kind.isOverlapTarget && !$0.isPendingDeletion && $0.state != .dying
+            $0.kind.isOverlapTarget && !$0.isPendingDeletion && $0.state != .dying &&
+            $0.state != .giftLeaving && $0.state != .giftSearching && $0.state != .giftReturning
         }
         guard targets.count >= 2 else { return 0 }
 
@@ -216,7 +218,7 @@ public final class OverlapResolver {
                             mover: trailer,
                             other: leader,
                             item: item,
-                            impulseSpeed: 110.0 * settings.pushStrength * max(0.5, trailer.stats.sizeScale),
+                            impulseSpeed: 45.0 * settings.pushStrength * max(0.5, trailer.stats.sizeScale),
                             roomSize: roomSize
                         )
                     }
@@ -231,7 +233,7 @@ public final class OverlapResolver {
                             mover: a,
                             other: b,
                             item: item,
-                            impulseSpeed: 80.0 * settings.pushStrength * max(0.5, a.stats.sizeScale),
+                            impulseSpeed: 35.0 * settings.pushStrength * max(0.5, a.stats.sizeScale),
                             roomSize: roomSize
                         )
                     }
@@ -244,33 +246,39 @@ public final class OverlapResolver {
                             mover: b,
                             other: a,
                             item: item,
-                            impulseSpeed: 80.0 * settings.pushStrength * max(0.5, b.stats.sizeScale),
+                            impulseSpeed: 35.0 * settings.pushStrength * max(0.5, b.stats.sizeScale),
                             roomSize: roomSize
                         )
                     }
                     continue
                 }
 
-                // 通常のスピキ同士の跳ね返り（押し出しは行わず、スライダ比例の反発速度＋散歩方向転換）
+                // 通常のスピキ同士の衝突（強い跳ね返りをやめ、方向転換＋大幅減速＋ごく小さなクッション）
                 let avgScale = max(0.5, (a.stats.scaledSize + b.stats.scaledSize) / 320.0)
-                let rawBounce = max(45.0 * avgScale, min(260.0 * avgScale, closingSpeed * 0.9))
+                let rawBounce = max(12.0 * avgScale, min(55.0 * avgScale, closingSpeed * 0.18))
                 let baseImpulse = rawBounce * settings.pushStrength
                 let aMoving = (a.state == .walking || a.state == .itemApproaching || a.state == .gameApproaching) && a.isDestinationSet
                 let bMoving = (b.state == .walking || b.state == .itemApproaching || b.state == .gameApproaching) && b.isDestinationSet
 
                 if wa > 0 {
+                    a.bounceVx = 0
+                    a.bounceVy = 0
                     if baseImpulse > 0.001 {
                         let factorA = (wb <= 0) ? 1.0 : max(wa / wSum, aMoving ? 0.75 : 0.35)
                         a.applyBounceImpulse(vx: -ux * baseImpulse * factorA, vy: -uy * baseImpulse * factorA)
                     }
                     a.redirectWalkAfterBounce(normalX: -ux, normalY: -uy, roomSize: roomSize)
+                    a.triggerCollisionSlowdown()
                 }
                 if wb > 0 {
+                    b.bounceVx = 0
+                    b.bounceVy = 0
                     if baseImpulse > 0.001 {
                         let factorB = (wa <= 0) ? 1.0 : max(wb / wSum, bMoving ? 0.75 : 0.35)
                         b.applyBounceImpulse(vx: ux * baseImpulse * factorB, vy: uy * baseImpulse * factorB)
                     }
                     b.redirectWalkAfterBounce(normalX: ux, normalY: uy, roomSize: roomSize)
+                    b.triggerCollisionSlowdown()
                 }
             }
         }

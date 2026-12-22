@@ -122,7 +122,9 @@ public final class ItemSystem {
                 chance = speaki.stats.friendship / 50.0
             }
 
-            let range = speaki.stats.itemReactionRange(baseRange: baseRange) * world.playtestConfig.itemReactionRangeScale
+            let range = isFood
+                ? world.playtestConfig.foodReactionRadius
+                : (speaki.stats.itemReactionRange(baseRange: baseRange) * world.playtestConfig.itemReactionRangeScale)
             guard dist <= range, Double.random(in: 0..<1) <= chance else { continue }
 
             if speaki.stats.friendship <= GameConstants.fearfulThreshold && !isFood { continue }
@@ -175,7 +177,8 @@ public final class ItemSystem {
         var nextItems: [ItemEntity] = []
         for item in placedItems {
             let def = world.catalog.items[item.id]
-            let res = item.update(dtMs: dtMs, definition: def)
+            let transformOverrideMs: Double? = (item.id == "DeathWimple") ? (world.playtestConfig.griefSadDurationSec * 1000.0) : nil
+            let res = item.update(dtMs: dtMs, definition: def, transformDurationOverrideMs: transformOverrideMs)
             switch res {
             case .delete:
                 continue
@@ -229,7 +232,10 @@ public final class ItemSystem {
     public func removeItemAt(x: Double, y: Double) -> Bool {
         for idx in stride(from: placedItems.count - 1, through: 0, by: -1) {
             if placedItems[idx].isHit(x: x, y: y) {
-                placedItems.remove(at: idx)
+                let removed = placedItems.remove(at: idx)
+                if removed.id == "DeathWimple" {
+                    world.clearGriefSadness(forDeceasedCharId: removed.sourceCharId)
+                }
                 world.scheduleAutoSave()
                 return true
             }

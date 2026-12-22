@@ -38,6 +38,7 @@ public struct PlaytestConfig: Codable, Equatable {
     public var itemBoredomPenalty: Double = 0.75
     public var wanderingItemInterestChance: Double = 0.20
     public var itemReactionRangeScale: Double = 1.0
+    public var foodReactionRadius: Double = 500.0
     public var idleWaitMinSec: Double = 1.0
     public var idleWaitMaxSec: Double = 5.0
 
@@ -67,6 +68,7 @@ public struct PlaytestConfig: Codable, Equatable {
         itemBoredomPenalty: Double = 0.75,
         wanderingItemInterestChance: Double = 0.20,
         itemReactionRangeScale: Double = 1.0,
+        foodReactionRadius: Double = 500.0,
         idleWaitMinSec: Double = 1.0,
         idleWaitMaxSec: Double = 5.0,
         griefShockEnabled: Bool = true,
@@ -91,6 +93,7 @@ public struct PlaytestConfig: Codable, Equatable {
         self.itemBoredomPenalty = itemBoredomPenalty
         self.wanderingItemInterestChance = wanderingItemInterestChance
         self.itemReactionRangeScale = itemReactionRangeScale
+        self.foodReactionRadius = foodReactionRadius
         self.idleWaitMinSec = idleWaitMinSec
         self.idleWaitMaxSec = idleWaitMaxSec
         self.griefShockEnabled = griefShockEnabled
@@ -98,6 +101,35 @@ public struct PlaytestConfig: Codable, Equatable {
         self.griefMoodLoss = griefMoodLoss
         self.griefFriendshipLoss = griefFriendshipLoss
         self.griefSadDurationSec = griefSadDurationSec
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = PlaytestConfig.default
+        self.feederHungerThreshold = try c.decodeIfPresent(Double.self, forKey: .feederHungerThreshold) ?? d.feederHungerThreshold
+        self.hungerDecayActiveLv = try c.decodeIfPresent(Int.self, forKey: .hungerDecayActiveLv)
+        self.affectionDecayActiveLv = try c.decodeIfPresent(Int.self, forKey: .affectionDecayActiveLv)
+        self.reloadReductionActiveLv = try c.decodeIfPresent(Int.self, forKey: .reloadReductionActiveLv)
+        self.allowUnrestrictedLevelTuning = try c.decodeIfPresent(Bool.self, forKey: .allowUnrestrictedLevelTuning) ?? d.allowUnrestrictedLevelTuning
+        self.permanentItemMaxUses = try c.decodeIfPresent(Int.self, forKey: .permanentItemMaxUses) ?? d.permanentItemMaxUses
+        self.feederMaxActions = try c.decodeIfPresent(Int.self, forKey: .feederMaxActions) ?? d.feederMaxActions
+        self.helperNPCMaxActions = try c.decodeIfPresent(Int.self, forKey: .helperNPCMaxActions) ?? d.helperNPCMaxActions
+        self.npcReturnPolicy = try c.decodeIfPresent(NPCReturnPolicy.self, forKey: .npcReturnPolicy) ?? d.npcReturnPolicy
+        self.npcReturnCooldownSec = try c.decodeIfPresent(Double.self, forKey: .npcReturnCooldownSec) ?? d.npcReturnCooldownSec
+        self.npcResummonPlasticCost = try c.decodeIfPresent(Int.self, forKey: .npcResummonPlasticCost) ?? d.npcResummonPlasticCost
+        self.antiRepeatMemory = try c.decodeIfPresent(Int.self, forKey: .antiRepeatMemory) ?? d.antiRepeatMemory
+        self.itemBoredomCooldownSec = try c.decodeIfPresent(Double.self, forKey: .itemBoredomCooldownSec) ?? d.itemBoredomCooldownSec
+        self.itemBoredomPenalty = try c.decodeIfPresent(Double.self, forKey: .itemBoredomPenalty) ?? d.itemBoredomPenalty
+        self.wanderingItemInterestChance = try c.decodeIfPresent(Double.self, forKey: .wanderingItemInterestChance) ?? d.wanderingItemInterestChance
+        self.itemReactionRangeScale = try c.decodeIfPresent(Double.self, forKey: .itemReactionRangeScale) ?? d.itemReactionRangeScale
+        self.foodReactionRadius = try c.decodeIfPresent(Double.self, forKey: .foodReactionRadius) ?? d.foodReactionRadius
+        self.idleWaitMinSec = try c.decodeIfPresent(Double.self, forKey: .idleWaitMinSec) ?? d.idleWaitMinSec
+        self.idleWaitMaxSec = try c.decodeIfPresent(Double.self, forKey: .idleWaitMaxSec) ?? d.idleWaitMaxSec
+        self.griefShockEnabled = try c.decodeIfPresent(Bool.self, forKey: .griefShockEnabled) ?? d.griefShockEnabled
+        self.griefShockRadius = try c.decodeIfPresent(Double.self, forKey: .griefShockRadius) ?? d.griefShockRadius
+        self.griefMoodLoss = try c.decodeIfPresent(Double.self, forKey: .griefMoodLoss) ?? d.griefMoodLoss
+        self.griefFriendshipLoss = try c.decodeIfPresent(Double.self, forKey: .griefFriendshipLoss) ?? d.griefFriendshipLoss
+        self.griefSadDurationSec = try c.decodeIfPresent(Double.self, forKey: .griefSadDurationSec) ?? d.griefSadDurationSec
     }
 
     public func sanitized() -> PlaytestConfig {
@@ -126,6 +158,7 @@ public struct PlaytestConfig: Codable, Equatable {
         next.itemBoredomPenalty = clampD(itemBoredomPenalty, 0.0, 1.0, fallback: 0.75)
         next.wanderingItemInterestChance = clampD(wanderingItemInterestChance, 0.0, 0.80, fallback: 0.20)
         next.itemReactionRangeScale = clampD(itemReactionRangeScale, 0.4, 2.0, fallback: 1.0)
+        next.foodReactionRadius = clampD(foodReactionRadius, 100.0, 2000.0, fallback: 500.0)
 
         let minWait = clampD(idleWaitMinSec, 0.5, 8.0, fallback: 1.0)
         let maxFloor = max(minWait, 1.0)
@@ -175,6 +208,7 @@ public enum PlaytestPreset: String, CaseIterable {
                 itemBoredomPenalty: 0.75,
                 wanderingItemInterestChance: 0.20,
                 itemReactionRangeScale: 1.0,
+                foodReactionRadius: 500.0,
                 idleWaitMinSec: 1.0,
                 idleWaitMaxSec: 5.0,
                 griefShockEnabled: false,
@@ -202,6 +236,7 @@ public enum PlaytestPreset: String, CaseIterable {
                 itemBoredomPenalty: 0.80,
                 wanderingItemInterestChance: 0.25,
                 itemReactionRangeScale: 1.0,
+                foodReactionRadius: 500.0,
                 idleWaitMinSec: 1.5,
                 idleWaitMaxSec: 6.5,
                 griefShockEnabled: true,
@@ -229,6 +264,7 @@ public enum PlaytestPreset: String, CaseIterable {
                 itemBoredomPenalty: 0.90,
                 wanderingItemInterestChance: 0.22,
                 itemReactionRangeScale: 1.0,
+                foodReactionRadius: 500.0,
                 idleWaitMinSec: 1.0,
                 idleWaitMaxSec: 5.0,
                 griefShockEnabled: true,

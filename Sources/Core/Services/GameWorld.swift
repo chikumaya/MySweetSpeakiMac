@@ -259,7 +259,9 @@ public final class GameWorld {
 
             if s.isPendingDeletion {
                 let deadScale = s.stats.sizeScale
-                _ = items.addItem(id: "DeathWimple", type: "item", x: s.pos.x, y: s.pos.y, explicitScale: deadScale)
+                if let wimple = items.addItem(id: "DeathWimple", type: "item", x: s.pos.x, y: s.pos.y, explicitScale: deadScale) {
+                    wimple.sourceCharId = s.id
+                }
                 if interactTarget === s { interactTarget = nil }
                 if giftPartner === s { completeGiftEvent(nil) }
                 _ = social.cancelSocialInteraction(s, skipSelfReset: true)
@@ -934,7 +936,7 @@ public final class GameWorld {
             let prevEmotion = other.emotion
             if sadDurationSec > 0 {
                 other.stats.addMoodModifier(
-                    source: "ally_death",
+                    source: "ally_death_\(dyingChar.id)",
                     ratePerSec: GameConstants.allyDeathMoodRate,
                     durationSec: sadDurationSec,
                     minFriendship: GameConstants.naturalDecayMin
@@ -948,6 +950,33 @@ public final class GameWorld {
             other.showEmoji("😢", durationMs: max(3000.0, min(8000.0, sadMs)))
             pendingParticles.append(ParticleEffectEvent(kind: .grief, pos: other.pos))
             messages.logGriefShock(bystander: other, deceased: dyingChar)
+        }
+        onUIInvalidate?()
+    }
+
+    public func clearGriefSadness(forDeceasedCharId deceasedId: Int?) {
+        let hasOtherDeathWimple = items.placedItems.contains { $0.id == "DeathWimple" }
+        let targetSource = deceasedId.map { "ally_death_\($0)" }
+        for c in characters where c.hasEmotion && c.state != .dying && !c.isPendingDeletion {
+            let beforeCount = c.stats.moodModifiers.count
+            if let exact = targetSource, hasOtherDeathWimple {
+                c.stats.moodModifiers.removeAll { $0.source == exact }
+            } else {
+                c.stats.moodModifiers.removeAll { $0.source.hasPrefix("ally_death") }
+            }
+            let stillGrieving = c.stats.moodModifiers.contains { $0.source.hasPrefix("ally_death") && $0.remainingSec > 1e-9 }
+            if !stillGrieving && c.emojiOverlay == "😢" {
+                c.emojiOverlay = nil
+                c.emojiRemainingMs = nil
+            }
+            if c.stats.moodModifiers.count != beforeCount || !stillGrieving {
+                let prevEmotion = c.emotion
+                c.refreshMoodNow(world: self)
+                c.updateBaseEmotion()
+                if (c.state == .idle || c.state == .walking) && c.emotion != prevEmotion {
+                    c.applySelectedAsset(for: c.state, world: self)
+                }
+            }
         }
         onUIInvalidate?()
     }

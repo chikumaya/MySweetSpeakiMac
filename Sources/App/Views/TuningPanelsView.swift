@@ -358,6 +358,21 @@ struct PlaytestTuningPanelView: View {
                 step: 5
             )
 
+            sliderRow(
+                title: "餌に反応する範囲",
+                valueText: "\(Int(vm.playtestConfig.foodReactionRadius.rounded()))px",
+                value: Binding(
+                    get: { vm.playtestConfig.foodReactionRadius },
+                    set: { val in
+                        var next = vm.playtestConfig
+                        next.foodReactionRadius = val
+                        vm.setPlaytestConfig(next)
+                    }
+                ),
+                range: 100...2000,
+                step: 50
+            )
+
             Toggle("解放状況に関わらず緩和Lvを自由調整", isOn: Binding(
                 get: { vm.playtestConfig.allowUnrestrictedLevelTuning },
                 set: { val in
@@ -592,7 +607,7 @@ struct PlaytestTuningPanelView: View {
             )
 
             sliderRow(
-                title: "アイテム反応距離倍率",
+                title: "アイテム反応距離倍率（餌以外）",
                 valueText: "\(Int((vm.playtestConfig.itemReactionRangeScale * 100).rounded()))%",
                 value: Binding(
                     get: { vm.playtestConfig.itemReactionRangeScale * 100.0 },
@@ -683,7 +698,7 @@ struct PlaytestTuningPanelView: View {
             )
             .disabled(!vm.playtestConfig.griefShockEnabled)
 
-            Text(String(format: "効果: 機嫌 -2.5/秒 × %.0f秒（好感度 %.1f、下限 -40）",
+            Text(String(format: "効果: 機嫌 -2.5/秒 × %.0f秒（好感度 %.1f、下限 -40）\nDEATHウィンプルは同じ時間で赤ちゃんスピキへ変化し、右クリックで消すと悲しみ状態が解除されます。",
                         vm.playtestConfig.griefSadDurationSec,
                         GameConstants.allyDeathMoodRate * vm.playtestConfig.griefSadDurationSec))
                 .font(.caption2)

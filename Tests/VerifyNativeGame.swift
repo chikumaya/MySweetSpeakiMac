@@ -294,9 +294,12 @@ func runAllTests() throws {
         s3.approachItem(candy, world: world)
         _ = world.items.removeItem(candy)
         stepWorld(world, seconds: 0.2)
+        let missingEarly = audio.playedSounds.filter { $0.fileName == "スピキガドコジャ.mp3" }.count
+        assertTrue(missingEarly == 0, "スピキガドコジャ.mp3 must NOT play before reaching the disappearance spot (got \(missingEarly))")
+        stepWorld(world, seconds: 12.0)
 
         let missingCount = audio.playedSounds.filter { $0.fileName == "スピキガドコジャ.mp3" }.count
-        assertTrue(missingCount == 1, "Missing item sound スピキガドコジャ.mp3 must play exactly ONCE (played \(missingCount) times)")
+        assertTrue(missingCount == 1, "Missing item sound スピキガドコジャ.mp3 must play exactly ONCE after arriving (played \(missingCount) times)")
     }
     print("✓ [7/21] BrokenHobagi sound & single missing item sound passed")
 
@@ -1192,21 +1195,25 @@ func runAllTests() throws {
             assertTrue(a.bounceVx == 0 && b.bounceVx == 0, "Stationary Speakies must NOT receive bounce impulse")
         }
 
-        // (b) 移動中のスピキ同士がぶつかると跳ね返り、進行方向も外側へ転換される
+        // (b) 移動中のスピキ同士がぶつかると外側へ方向転換しつつ大幅減速し、徐々に元速度へ戻る
         do {
             let (world, _) = makeTestWorld(catalog: catalog)
             _ = world.social.setChatFrequency(0.0)
             _ = world.setOverlapSettings(OverlapPreset.strict.settings)
             let a = world.spawnCharacter(kindRaw: "speaki", x: 380, y: 400, friendship: 10, hunger: 90)!
             let b = world.spawnCharacter(kindRaw: "speaki", x: 440, y: 400, friendship: 10, hunger: 90)!
+            let aBaseSpeed = a.getMoveSpeed()
             a.state = .walking; a.targetPos = LogicalPoint(x: 600, y: 400); a.isDestinationSet = true
             b.state = .walking; b.targetPos = LogicalPoint(x: 200, y: 400); b.isDestinationSet = true
             world.step(dtMs: 50.0)
-            assertTrue(world.pushOutRemainingMs == 0, "Collision bounce must not enable push-out window")
-            assertTrue(a.bounceVx < -10.0 && b.bounceVx > 10.0, "Colliding Speakies must bounce apart (aVx=\(a.bounceVx), bVx=\(b.bounceVx))")
-            assertTrue(a.targetPos.x < a.pos.x && b.targetPos.x > b.pos.x, "Walking targets must redirect outward after bounce")
-            stepWorld(world, seconds: 0.4)
-            assertTrue(a.pos.distance(to: b.pos) > 60.0, "Bounced Speakies must separate cleanly (dist=\(a.pos.distance(to: b.pos)))")
+            assertTrue(world.pushOutRemainingMs == 0, "Collision must not enable push-out window")
+            assertTrue(a.targetPos.x < a.pos.x && b.targetPos.x > b.pos.x, "Walking targets must redirect outward after collision")
+            assertTrue(a.collisionSlowdownRemainingMs > 0 && b.collisionSlowdownRemainingMs > 0, "Colliding Speakies must enter slowdown")
+            assertTrue(a.getMoveSpeed() <= aBaseSpeed * 0.35, "Speed must drop sharply after collision (cur=\(a.getMoveSpeed()), base=\(aBaseSpeed))")
+            assertTrue(abs(a.bounceVx) < 40.0 && abs(b.bounceVx) < 40.0, "Collision recoil velocity must stay gentle (aVx=\(a.bounceVx), bVx=\(b.bounceVx))")
+            stepWorld(world, seconds: 1.0)
+            assertTrue(a.collisionSlowdownRemainingMs == 0, "Slowdown must clear after 1.0s")
+            assertNear(a.getMoveSpeed(), aBaseSpeed, tol: 0.05, "Speed must recover to base speed after slowdown ends")
         }
         // 強さ 0%（方向転換のみ・反発速度 0）および 5%（非常に弱い反発）
         do {
@@ -1344,8 +1351,18 @@ func runAllTests() throws {
             let removed = world.items.removeItemAt(x: 520, y: 400)
             assertTrue(removed && world.items.placedItems.isEmpty, "Candy must be removed by right-click simulation")
             stepWorld(world, seconds: 0.2)
+            let missingBeforeArrival = audio.playedSounds.filter { $0.fileName == "スピキガドコジャ.mp3" }.count
+            assertTrue(s.state == .itemApproaching && missingBeforeArrival == 0, "Speaki must keep walking to missing spot before playing sound (state=\(s.state), count=\(missingBeforeArrival))")
+            var reachedMissingAction = false
+            for _ in 0..<100 {
+                world.step(dtMs: 50.0)
+                if s.state == .itemAction {
+                    reachedMissingAction = true
+                    break
+                }
+            }
             let missingCount = audio.playedSounds.filter { $0.fileName == "スピキガドコジャ.mp3" }.count
-            assertTrue(s.state == .itemAction, "Speaki must enter missing-item .itemAction (got \(s.state))")
+            assertTrue(reachedMissingAction, "Speaki must enter missing-item .itemAction after arrival (got \(s.state))")
             assertTrue(missingCount == 1, "スピキガドコジャ.mp3 must play once without external strong ref (got \(missingCount))")
         }
         // DeathWimple 孵化時も activeItem 強参照により即座に哀悼終了すること
@@ -1358,16 +1375,114 @@ func runAllTests() throws {
             }
             stepWorld(world, seconds: 0.2)
             assertTrue(mourner.state == .itemAction && mourner.currentAction == "DeathWimple" && mourner.activeItem != nil, "Mourner must hold activeItem for DeathWimple")
-            world.items.placedItems[0].elapsedMs = 9990.0
+            world.items.placedItems[0].elapsedMs = 14990.0
             world.step(dtMs: 50.0) // 孵化（placedItems から削除）
             assertTrue(world.items.placedItems.isEmpty, "DeathWimple must hatch and leave placedItems")
             world.step(dtMs: 50.0) // 次フレームで deathWimpleHatched 検出
             assertTrue(mourner.state != .itemAction, "Mourner must exit DeathWimple mourning immediately upon hatch (got \(mourner.state))")
         }
     }
-    print("✓ [24/24] Collision bounce, gated push-out, multi-Speaki item approach & ARC missing-item sound passed")
+    print("✓ [24/25] Collision slowdown/redirect, gated push-out, multi-Speaki item approach & ARC missing-item sound passed")
 
-    print("\n🎉 ALL 24 HEADLESS NATIVE VERIFICATION SUITES PASSED!")
+    // 25. DeathWimple 右クリック悲しみ解除・変化時間連動・餌反応範囲・プラ探索画面外退出
+    do {
+        // (a) DeathWimple 右クリック削除で悲しみ状態（moodModifier & 😢）が即解除される
+        do {
+            let (world, _) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            var cfg = world.playtestConfig
+            cfg.griefShockEnabled = true
+            cfg.griefShockRadius = 450.0
+            cfg.griefSadDurationSec = 20.0
+            _ = world.setPlaytestConfig(cfg)
+
+            _ = world.spawnCharacter(kindRaw: "speaki", x: 400, y: 400, friendship: 0, hunger: 0.01)!
+            let bystander = world.spawnCharacter(kindRaw: "speaki", x: 700, y: 400, friendship: 10.0, hunger: 80.0)!
+            bystander.state = .idle; bystander.waitDurationMs = 99999.0
+            stepWorld(world, seconds: 3.2)
+            guard let dw = world.items.placedItems.first(where: { $0.id == "DeathWimple" }) else {
+                assertTrue(false, "DeathWimple must spawn after dying completes")
+                return
+            }
+            assertNear(bystander.stats.mood, -2.5, tol: 0.05, "Bystander must still be grieving before DeathWimple removal")
+            assertTrue(bystander.emojiOverlay == "😢", "Bystander must still show crying emoji before DeathWimple removal")
+
+            let removed = world.items.removeItemAt(x: dw.pos.x, y: dw.pos.y)
+            assertTrue(removed, "Right-click must remove DeathWimple")
+            assertNear(bystander.stats.mood, -0.5, tol: 0.05, "Removing DeathWimple must restore baseline mood -0.5 immediately (got \(bystander.stats.mood))")
+            assertTrue(bystander.emojiOverlay == nil, "Removing DeathWimple must clear crying emoji immediately")
+        }
+
+        // (b) DeathWimple の赤ちゃん変化時間が griefSadDurationSec と一致する
+        do {
+            let (world, _) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            var cfg = world.playtestConfig
+            cfg.griefSadDurationSec = 5.0
+            _ = world.setPlaytestConfig(cfg)
+            _ = world.items.addItem(id: "DeathWimple", x: 500, y: 400)
+            stepWorld(world, seconds: 4.5)
+            assertTrue(world.items.placedItems.contains(where: { $0.id == "DeathWimple" }), "DeathWimple must remain unhatched at 4.5s when duration=5s")
+            stepWorld(world, seconds: 0.7)
+            assertTrue(!world.items.placedItems.contains(where: { $0.id == "DeathWimple" }) && world.characters.contains(where: { $0.kind == .baby }), "DeathWimple must hatch into BabySpeaki by 5.2s")
+        }
+        do {
+            let (world, _) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            var cfg = world.playtestConfig
+            cfg.griefSadDurationSec = 20.0
+            _ = world.setPlaytestConfig(cfg)
+            _ = world.items.addItem(id: "DeathWimple", x: 500, y: 400)
+            stepWorld(world, seconds: 12.0)
+            assertTrue(world.items.placedItems.contains(where: { $0.id == "DeathWimple" }), "DeathWimple must stay unhatched past 12s when duration=20s")
+            stepWorld(world, seconds: 8.2)
+            assertTrue(!world.items.placedItems.contains(where: { $0.id == "DeathWimple" }) && world.characters.contains(where: { $0.kind == .baby }), "DeathWimple must hatch into BabySpeaki by 20.2s")
+        }
+
+        // (c) foodReactionRadius スライダ（px）で餌反応範囲を制御できる
+        do {
+            let (world, _) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            var cfg = world.playtestConfig
+            cfg.foodReactionRadius = 200.0
+            _ = world.setPlaytestConfig(cfg)
+            let s = world.spawnCharacter(kindRaw: "speaki", x: 200, y: 400, friendship: 10, hunger: 50.0)!
+            s.state = .idle; s.waitDurationMs = 99999.0
+            _ = world.items.addItem(id: "Candy", x: 500, y: 400) // dist = 300 > 200
+            assertTrue(s.state != .itemApproaching, "Speaki must NOT react to Candy outside foodReactionRadius=200")
+            assertTrue(s.findNearbyFood(world: world) == nil, "findNearbyFood must return nil when Candy is outside 200px")
+
+            cfg.foodReactionRadius = 400.0
+            _ = world.setPlaytestConfig(cfg)
+            assertTrue(s.findNearbyFood(world: world) != nil, "findNearbyFood must detect Candy inside 400px")
+            world.items.itemCooldownsRemainingMs.removeAll()
+            _ = world.items.addItem(id: "Candy", x: 500, y: 420)
+            assertTrue(s.state == .itemApproaching, "Newly placed Candy inside 400px must attract Speaki")
+        }
+
+        // (d) プラスチック探索（giftLeaving）は描画範囲外へ完全に退出してから giftSearching に入る
+        do {
+            let (world, _) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            _ = world.setSpeakiScale(3.0) // scaledSize = 480 -> halfWidth = 240
+            let s = world.spawnCharacter(kindRaw: "speaki", x: 200, y: 400, friendship: 40, hunger: 90.0)!
+            s.transition(to: .giftLeaving, world: world)
+            assertTrue(s.targetPos.x <= -240.0, "giftLeaving target must exit completely offscreen (got \(s.targetPos.x))")
+            var reachedSearching = false
+            for _ in 0..<120 {
+                world.step(dtMs: 50.0)
+                if s.state == .giftSearching {
+                    reachedSearching = true
+                    break
+                }
+            }
+            assertTrue(reachedSearching, "Large Speaki must reach .giftSearching")
+            assertTrue(s.pos.x <= -240.0, "Speaki must be completely offscreen when entering .giftSearching (got \(s.pos.x))")
+        }
+    }
+    print("✓ [25/25] DeathWimple grief clear/duration sync, foodReactionRadius & offscreen gift exit passed")
+
+    print("\n🎉 ALL 25 HEADLESS NATIVE VERIFICATION SUITES PASSED!")
 }
 
 try runAllTests()

@@ -27,6 +27,7 @@ public final class ItemEntity: Identifiable {
     public var maxDurability: Int
     public var durability: Int
     public var lifespanMs: Double?
+    public var sourceCharId: Int? = nil
     public weak var carriedBy: CharacterEntity?
 
     public init(
@@ -66,7 +67,7 @@ public final class ItemEntity: Identifiable {
         }
     }
 
-    public func update(dtMs: Double, definition: ItemDefinition?) -> ItemUpdateResult {
+    public func update(dtMs: Double, definition: ItemDefinition?, transformDurationOverrideMs: Double? = nil) -> ItemUpdateResult {
         elapsedMs += dtMs
         if textDisplayRemainingMs > 0 {
             textDisplayRemainingMs = max(0, textDisplayRemainingMs - dtMs)
@@ -76,8 +77,11 @@ public final class ItemEntity: Identifiable {
             return .delete
         }
 
-        if let tr = definition?.transform, elapsedMs > tr.duration {
-            return .transform(tr)
+        if let tr = definition?.transform {
+            let dur = transformDurationOverrideMs ?? tr.duration
+            if elapsedMs >= dur {
+                return .transform(tr)
+            }
         }
 
         return .none

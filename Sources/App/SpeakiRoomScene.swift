@@ -621,6 +621,7 @@ private final class CharacterVisualNode: SKNode {
     }
 
     func sync(with char: CharacterEntity, position skPos: CGPoint, isHighlighted: Bool) {
+        self.isHidden = (char.state == .giftSearching)
         let dist = char.animator.distortion
         // GameWorld の translateY/bobOffsetY は下向き正（bobOffsetYは負が上向き）→ SpriteKit では符号反転
         self.position = CGPoint(

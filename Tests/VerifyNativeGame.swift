@@ -1174,6 +1174,31 @@ func runAllTests() throws {
             stepWorld(world, seconds: 0.4)
             assertTrue(a.pos.distance(to: b.pos) > 60.0, "Bounced Speakies must separate cleanly (dist=\(a.pos.distance(to: b.pos)))")
         }
+        // 強さ 0%（方向転換のみ・反発速度 0）および 5%（非常に弱い反発）
+        do {
+            let (world, _) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            _ = world.setOverlapSettings(OverlapSettings(minDistanceRatio: 0.85, pushStrength: 0.0, verticalRatio: 0.90))
+            let a = world.spawnCharacter(kindRaw: "speaki", x: 380, y: 400, friendship: 10, hunger: 90)!
+            let b = world.spawnCharacter(kindRaw: "speaki", x: 440, y: 400, friendship: 10, hunger: 90)!
+            a.state = .walking; a.targetPos = LogicalPoint(x: 600, y: 400); a.isDestinationSet = true
+            b.state = .walking; b.targetPos = LogicalPoint(x: 200, y: 400); b.isDestinationSet = true
+            world.step(dtMs: 50.0)
+            assertTrue(a.bounceVx == 0 && b.bounceVx == 0, "0% bounce strength must apply zero knockback (aVx=\(a.bounceVx), bVx=\(b.bounceVx))")
+            assertTrue(a.targetPos.x < a.pos.x && b.targetPos.x > b.pos.x, "0% bounce strength must still redirect walking outward")
+        }
+        do {
+            let (world, _) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            _ = world.setOverlapSettings(OverlapSettings(minDistanceRatio: 0.85, pushStrength: 0.05, verticalRatio: 0.90))
+            let a = world.spawnCharacter(kindRaw: "speaki", x: 380, y: 400, friendship: 10, hunger: 90)!
+            let b = world.spawnCharacter(kindRaw: "speaki", x: 440, y: 400, friendship: 10, hunger: 90)!
+            a.state = .walking; a.targetPos = LogicalPoint(x: 600, y: 400); a.isDestinationSet = true
+            b.state = .walking; b.targetPos = LogicalPoint(x: 200, y: 400); b.isDestinationSet = true
+            world.step(dtMs: 50.0)
+            assertTrue(abs(a.bounceVx) > 0 && abs(a.bounceVx) < 20.0, "5% bounce strength must produce gentle knockback (aVx=\(a.bounceVx))")
+            assertTrue(abs(b.bounceVx) > 0 && abs(b.bounceVx) < 20.0, "5% bounce strength must produce gentle knockback (bVx=\(b.bounceVx))")
+        }
 
         // (c) 押し出し許可：サイズ変更・Wimple孵化・Baby→Child進化・Child→Adult進化
         do {

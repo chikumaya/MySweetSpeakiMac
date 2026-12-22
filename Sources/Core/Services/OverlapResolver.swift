@@ -23,7 +23,7 @@ public final class OverlapResolver {
         settings: OverlapSettings,
         dtMs: Double
     ) -> Int {
-        guard settings.minDistanceRatio > 0.001, settings.pushStrength > 0.001 else { return 0 }
+        guard settings.minDistanceRatio > 0.001 else { return 0 }
 
         let targets = characters.filter {
             $0.kind.isOverlapTarget && !$0.isPendingDeletion && $0.state != .dying
@@ -78,7 +78,8 @@ public final class OverlapResolver {
                 let penetration = max(0.0, targetBoundary - rawDist)
                 if penetration <= 0 { continue }
 
-                var pairPush = min(penetration, penetration * settings.pushStrength * dtScale)
+                let effectivePush = max(0.15, settings.pushStrength)
+                var pairPush = min(penetration, penetration * effectivePush * dtScale)
                 if a.state == .gameReaction && b.state == .gameReaction && a.socialConfig?.partner === b {
                     pairPush *= 0.35
                 }
@@ -215,7 +216,7 @@ public final class OverlapResolver {
                             mover: trailer,
                             other: leader,
                             item: item,
-                            impulseSpeed: 110.0 * max(0.5, trailer.stats.sizeScale),
+                            impulseSpeed: 110.0 * settings.pushStrength * max(0.5, trailer.stats.sizeScale),
                             roomSize: roomSize
                         )
                     }
@@ -230,7 +231,7 @@ public final class OverlapResolver {
                             mover: a,
                             other: b,
                             item: item,
-                            impulseSpeed: 80.0 * max(0.5, a.stats.sizeScale),
+                            impulseSpeed: 80.0 * settings.pushStrength * max(0.5, a.stats.sizeScale),
                             roomSize: roomSize
                         )
                     }
@@ -243,30 +244,32 @@ public final class OverlapResolver {
                             mover: b,
                             other: a,
                             item: item,
-                            impulseSpeed: 80.0 * max(0.5, b.stats.sizeScale),
+                            impulseSpeed: 80.0 * settings.pushStrength * max(0.5, b.stats.sizeScale),
                             roomSize: roomSize
                         )
                     }
                     continue
                 }
 
-                // 通常のスピキ同士の跳ね返り（押し出しは行わず、反発速度＋散歩方向転換のみ）
+                // 通常のスピキ同士の跳ね返り（押し出しは行わず、スライダ比例の反発速度＋散歩方向転換）
                 let avgScale = max(0.5, (a.stats.scaledSize + b.stats.scaledSize) / 320.0)
-                let baseImpulse = max(
-                    130.0 * avgScale,
-                    min(360.0 * avgScale, closingSpeed * (0.85 + 0.75 * settings.pushStrength))
-                )
+                let rawBounce = max(45.0 * avgScale, min(260.0 * avgScale, closingSpeed * 0.9))
+                let baseImpulse = rawBounce * settings.pushStrength
                 let aMoving = (a.state == .walking || a.state == .itemApproaching || a.state == .gameApproaching) && a.isDestinationSet
                 let bMoving = (b.state == .walking || b.state == .itemApproaching || b.state == .gameApproaching) && b.isDestinationSet
 
                 if wa > 0 {
-                    let factorA = (wb <= 0) ? 1.0 : max(wa / wSum, aMoving ? 0.75 : 0.35)
-                    a.applyBounceImpulse(vx: -ux * baseImpulse * factorA, vy: -uy * baseImpulse * factorA)
+                    if baseImpulse > 0.001 {
+                        let factorA = (wb <= 0) ? 1.0 : max(wa / wSum, aMoving ? 0.75 : 0.35)
+                        a.applyBounceImpulse(vx: -ux * baseImpulse * factorA, vy: -uy * baseImpulse * factorA)
+                    }
                     a.redirectWalkAfterBounce(normalX: -ux, normalY: -uy, roomSize: roomSize)
                 }
                 if wb > 0 {
-                    let factorB = (wa <= 0) ? 1.0 : max(wb / wSum, bMoving ? 0.75 : 0.35)
-                    b.applyBounceImpulse(vx: ux * baseImpulse * factorB, vy: uy * baseImpulse * factorB)
+                    if baseImpulse > 0.001 {
+                        let factorB = (wa <= 0) ? 1.0 : max(wb / wSum, bMoving ? 0.75 : 0.35)
+                        b.applyBounceImpulse(vx: ux * baseImpulse * factorB, vy: uy * baseImpulse * factorB)
+                    }
                     b.redirectWalkAfterBounce(normalX: ux, normalY: uy, roomSize: roomSize)
                 }
             }
@@ -301,10 +304,12 @@ public final class OverlapResolver {
         let perpX = (d1 >= d2) ? p1x : p2x
         let perpY = (d1 >= d2) ? p1y : p2y
 
-        mover.applyBounceImpulse(
-            vx: (perpX * 0.85 + fx * 0.35) * impulseSpeed,
-            vy: (perpY * 0.85 + fy * 0.35) * impulseSpeed
-        )
+        if impulseSpeed > 0.001 {
+            mover.applyBounceImpulse(
+                vx: (perpX * 0.85 + fx * 0.35) * impulseSpeed,
+                vy: (perpY * 0.85 + fy * 0.35) * impulseSpeed
+            )
+        }
 
         var dirX = fx * 0.5 + perpX * 0.85
         var dirY = fy * 0.5 + perpY * 0.85

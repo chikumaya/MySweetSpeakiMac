@@ -245,7 +245,7 @@ struct PlaytestTuningPanelView: View {
                             vm.setOverlapSettings(next)
                         }
                     ),
-                    range: 5...100,
+                    range: 0...100,
                     step: 1
                 )
 

@@ -96,7 +96,7 @@ public struct OverlapSettings: Codable, Equatable {
         }
         return OverlapSettings(
             minDistanceRatio: clamp(minDistanceRatio, min: 0.0, max: 1.0, fallback: 0.55),
-            pushStrength: clamp(pushStrength, min: 0.05, max: 1.0, fallback: 0.35),
+            pushStrength: clamp(pushStrength, min: 0.0, max: 1.0, fallback: 0.35),
             verticalRatio: clamp(verticalRatio, min: 0.3, max: 1.0, fallback: 0.75)
         )
     }

@@ -301,8 +301,8 @@ func runAllTests() throws {
             stepWorld(w, seconds: 0.2)
             assertTrue(c.state == .dying, "Ally c must enter .dying")
             assertTrue(!w.social.isInChat(a) && !w.social.isInChat(b), "Nearby ally death must cancel CHAT for both partners")
-            assertNear(a.stats.mood, -2.5, tol: 0.05, "Interrupted partner a must have mood=-2.5 (got \(a.stats.mood))")
-            assertNear(b.stats.mood, -2.5, tol: 0.05, "Interrupted partner b must have mood=-2.5 (got \(b.stats.mood))")
+            assertNear(a.stats.mood, -1.0, tol: 0.05, "Interrupted partner a must have mood=-1.0 (got \(a.stats.mood))")
+            assertNear(b.stats.mood, -1.0, tol: 0.05, "Interrupted partner b must have mood=-1.0 (got \(b.stats.mood))")
             assertTrue(a.emotion == .sad && b.emotion == .sad, "Both interrupted partners must be .sad")
             assertTrue(a.emojiOverlay == "😢" && b.emojiOverlay == "😢", "Both interrupted partners must keep 😢 emoji (a=\(a.emojiOverlay ?? "nil"), b=\(b.emojiOverlay ?? "nil"))")
         }
@@ -755,22 +755,22 @@ func runAllTests() throws {
         stepWorld(world, seconds: 0.2)
         assertTrue(dying.state == .dying, "Starving speaki must enter .dying")
         assertTrue(world.totalDeathCount == 1, "totalDeathCount must increment to 1")
-        assertNear(nearHealthy.stats.mood, -2.5, tol: 0.05, "Ally death must set mood=-2.5/s (got \(nearHealthy.stats.mood))")
+        assertNear(nearHealthy.stats.mood, -1.0, tol: 0.05, "Ally death must set mood=-1.0/s (got \(nearHealthy.stats.mood))")
         assertTrue(nearHealthy.emotion == .sad && nearHealthy.emojiOverlay == "😢", "Nearby healthy speaki must show sad emotion and crying emoji")
         assertTrue(world.pendingParticles.contains(where: { $0.kind == .grief }), "Grief shock must emit .grief particle")
         assertNear(far.stats.mood, -0.5, tol: 0.05, "Far speaki outside radius must remain at baseline mood=-0.5")
         assertTrue(far.emotion == .normal, "Far speaki at baseline mood=-0.5 must be .normal")
 
-        // 2.0秒進める（DeathWimple 生成前）: 合計 2.2s 分 -2.5/s ≈ -5.5
+        // 2.0秒進める（DeathWimple 生成前）: 合計 2.2s 分 -1.0/s ≈ -2.2
         stepWorld(world, seconds: 2.0)
         assertNear(nearFloor.stats.friendship, -40.0, tol: 0.2, "Grief friendship loss must clamp safely at -40 floor (got \(nearFloor.stats.friendship))")
-        assertNear(nearHealthy.stats.friendship, 4.5, tol: 0.4, "Grief shock over ~2.2s must reduce friendship by ~5.5 (got \(nearHealthy.stats.friendship))")
+        assertNear(nearHealthy.stats.friendship, 7.8, tol: 0.4, "Grief shock over ~2.2s must reduce friendship by ~2.2 (got \(nearHealthy.stats.friendship))")
 
         // DeathWimple 反応・消失と分離するため dying を除去して残り13秒間の悲嘆ショック積分を確認
         world.removeSpeaki(id: dying.id)
         stepWorld(world, seconds: 13.0)
         assertNear(nearFloor.stats.friendship, -40.0, tol: 0.2, "Grief friendship loss must remain clamped at -40 floor (got \(nearFloor.stats.friendship))")
-        assertTrue(nearHealthy.stats.friendship <= -26.5 && nearHealthy.stats.friendship >= -28.5, "Grief shock over 15s must reduce friendship by ~37.5 (got \(nearHealthy.stats.friendship))")
+        assertTrue(nearHealthy.stats.friendship <= -4.5 && nearHealthy.stats.friendship >= -6.0, "Grief shock over 15s must reduce friendship by ~15.0 (got \(nearHealthy.stats.friendship))")
         assertNear(nearHealthy.stats.mood, -0.5, tol: 0.05, "After 15s grief duration, mood must return to baseline -0.5")
 
         // griefShockEnabled = false の場合は悲嘆ショックなし
@@ -1423,7 +1423,7 @@ func runAllTests() throws {
                 assertTrue(false, "DeathWimple must spawn after dying completes")
                 return
             }
-            assertNear(bystander.stats.mood, -2.5, tol: 0.05, "Bystander must still be grieving before DeathWimple removal")
+            assertNear(bystander.stats.mood, -1.0, tol: 0.05, "Bystander must still be grieving before DeathWimple removal")
             assertTrue(bystander.emojiOverlay == "😢", "Bystander must still show crying emoji before DeathWimple removal")
 
             let removed = world.items.removeItemAt(x: dw.pos.x, y: dw.pos.y)
@@ -1530,7 +1530,7 @@ func runAllTests() throws {
             for m in mourners {
                 m.emojiOverlay = "😢"
                 m.emojiRemainingMs = 20000.0
-                m.stats.addMoodModifier(source: "ally_death_9999", ratePerSec: -2.5, durationSec: 20.0)
+                m.stats.addMoodModifier(source: "ally_death_9999", ratePerSec: GameConstants.allyDeathMoodRate, durationSec: 20.0)
                 m.refreshMoodNow(world: world)
             }
 
@@ -1570,7 +1570,7 @@ func runAllTests() throws {
             blocker.isInteracting = true
             blocker.emojiOverlay = "😢"
             blocker.emojiRemainingMs = 20000.0
-            blocker.stats.addMoodModifier(source: "ally_death_7777", ratePerSec: -2.5, durationSec: 20.0)
+            blocker.stats.addMoodModifier(source: "ally_death_7777", ratePerSec: GameConstants.allyDeathMoodRate, durationSec: 20.0)
             blocker.refreshMoodNow(world: world)
 
             world.input.handleRightClick(x: 400, y: 400)

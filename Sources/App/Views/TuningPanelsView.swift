@@ -728,7 +728,8 @@ struct PlaytestTuningPanelView: View {
                 )
                 .disabled(!vm.playtestConfig.griefShockEnabled)
 
-                Text(String(format: "効果: 機嫌 -2.5/秒 × %.0f秒（好感度 %.1f、下限 -40）\nDEATHウィンプルは同じ時間で赤ちゃんスピキへ変化し、右クリックで消すと悲しみ状態が解除されます。",
+                Text(String(format: "効果: 機嫌 %.1f/秒 × %.0f秒（好感度 %.1f、下限 -40）\nDEATHウィンプルは同じ時間で赤ちゃんスピキへ変化し、右クリックで消すと悲しみ状態が解除されます。",
+                            GameConstants.allyDeathMoodRate,
                             vm.playtestConfig.griefSadDurationSec,
                             GameConstants.allyDeathMoodRate * vm.playtestConfig.griefSadDurationSec))
                     .font(.caption2)

@@ -179,7 +179,7 @@ public enum GameConstants {
     public static let friendNPCMoodRate: Double = 2.5
     public static let friendNPCMoodDurationSec: Double = 2.0
     public static let pettingMoodRate: Double = 1.0
-    public static let allyDeathMoodRate: Double = -2.5
+    public static let allyDeathMoodRate: Double = -1.0
     public static let itemMissingMoodRate: Double = -1.0
     public static let itemMissingMoodDurationSec: Double = 2.0
     public static let moodHappyThreshold: Double = 0.01

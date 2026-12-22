@@ -63,7 +63,9 @@ public struct ItemApproachingStateBehavior: CharacterStateBehavior {
         }
 
         let itemStillThere = world.items.placedItems.contains(where: { $0 === target })
-        let arrived = character.isDestinationSet && character.distanceToTarget <= 10.0
+        let reachRadius = max(character.itemApproachOffset * character.stats.sizeScale + 12.0, 20.0)
+        let arrived = (character.isDestinationSet && character.distanceToTarget <= 10.0) ||
+            character.pos.distance(to: target.pos) <= reachRadius
         if !itemStillThere || arrived {
             character.performItemAction(target, world: world)
         }

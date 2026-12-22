@@ -1140,7 +1140,175 @@ func runAllTests() throws {
     }
     print("✓ [23/23] Looping critical wail (OR start, exact recovery stop, death stop, NPC excluded, AVAudioService release) passed")
 
-    print("\n🎉 ALL 23 HEADLESS NATIVE VERIFICATION SUITES PASSED!")
+    // 24. 衝突跳ね返り・許可時限定押し出し（サイズ変更/成長）・複数アイテム接近衝突・消失音(ARC)回帰テスト
+    do {
+        // (a) 通常時は重なったままの .idle スピキを押し出さない
+        do {
+            let (world, _) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            _ = world.setOverlapSettings(OverlapPreset.strict.settings)
+            let a = world.spawnCharacter(kindRaw: "speaki", x: 400, y: 400, friendship: 10, hunger: 90)!
+            let b = world.spawnCharacter(kindRaw: "speaki", x: 420, y: 400, friendship: 10, hunger: 90)!
+            a.state = .idle; a.waitDurationMs = 99999.0
+            b.state = .idle; b.waitDurationMs = 99999.0
+            stepWorld(world, seconds: 0.5)
+            assertTrue(world.pushOutRemainingMs == 0, "Normal idle play must keep pushOutRemainingMs == 0")
+            assertNear(a.pos.x, 400.0, tol: 0.001, "Stationary overlapping Speaki A must NOT be pushed out")
+            assertNear(b.pos.x, 420.0, tol: 0.001, "Stationary overlapping Speaki B must NOT be pushed out")
+            assertTrue(a.bounceVx == 0 && b.bounceVx == 0, "Stationary Speakies must NOT receive bounce impulse")
+        }
+
+        // (b) 移動中のスピキ同士がぶつかると跳ね返り、進行方向も外側へ転換される
+        do {
+            let (world, _) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            _ = world.setOverlapSettings(OverlapPreset.strict.settings)
+            let a = world.spawnCharacter(kindRaw: "speaki", x: 380, y: 400, friendship: 10, hunger: 90)!
+            let b = world.spawnCharacter(kindRaw: "speaki", x: 440, y: 400, friendship: 10, hunger: 90)!
+            a.state = .walking; a.targetPos = LogicalPoint(x: 600, y: 400); a.isDestinationSet = true
+            b.state = .walking; b.targetPos = LogicalPoint(x: 200, y: 400); b.isDestinationSet = true
+            world.step(dtMs: 50.0)
+            assertTrue(world.pushOutRemainingMs == 0, "Collision bounce must not enable push-out window")
+            assertTrue(a.bounceVx < -10.0 && b.bounceVx > 10.0, "Colliding Speakies must bounce apart (aVx=\(a.bounceVx), bVx=\(b.bounceVx))")
+            assertTrue(a.targetPos.x < a.pos.x && b.targetPos.x > b.pos.x, "Walking targets must redirect outward after bounce")
+            stepWorld(world, seconds: 0.4)
+            assertTrue(a.pos.distance(to: b.pos) > 60.0, "Bounced Speakies must separate cleanly (dist=\(a.pos.distance(to: b.pos)))")
+        }
+
+        // (c) 押し出し許可：サイズ変更・Wimple孵化・Baby→Child進化・Child→Adult進化
+        do {
+            let (world, _) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            _ = world.setOverlapSettings(OverlapPreset.strict.settings)
+            let a = world.spawnCharacter(kindRaw: "speaki", x: 400, y: 400, friendship: 10, hunger: 90)!
+            let b = world.spawnCharacter(kindRaw: "speaki", x: 420, y: 400, friendship: 10, hunger: 90)!
+            a.state = .idle; a.waitDurationMs = 99999.0
+            b.state = .idle; b.waitDurationMs = 99999.0
+            _ = world.setAllCharactersScale(2.0)
+            assertTrue(world.pushOutRemainingMs > 0, "Scale change must open push-out window")
+            stepWorld(world, seconds: 0.8)
+            assertTrue(a.pos.distance(to: b.pos) > 20.0, "Scale change must push overlapping Speakies apart")
+            assertTrue(world.pushOutRemainingMs == 0, "Push-out window must expire after separation")
+        }
+        do {
+            let (world, _) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            _ = world.setOverlapSettings(OverlapPreset.strict.settings)
+            let s = world.spawnCharacter(kindRaw: "speaki", x: 400, y: 400, friendship: 10, hunger: 90)!
+            let w = world.items.addItem(id: "Wimple", x: 410, y: 400)!
+            s.state = .idle; s.isDestinationSet = false; s.targetItem = nil; s.waitDurationMs = 99999.0
+            w.elapsedMs = 9990.0
+            world.step(dtMs: 50.0)
+            assertTrue(world.pushOutRemainingMs > 0, "Wimple -> BabySpeaki hatch must trigger push-out")
+            assertTrue(world.characters.contains(where: { $0.kind == .baby }), "Wimple must hatch into BabySpeaki")
+            stepWorld(world, seconds: 0.7)
+            let baby = world.characters.first(where: { $0.kind == .baby })!
+            assertTrue(s.pos.distance(to: baby.pos) > 10.0, "Hatched BabySpeaki must be pushed clear of overlapping Speaki")
+        }
+        do {
+            let (world, _) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            _ = world.setOverlapSettings(OverlapPreset.strict.settings)
+            let baby = world.spawnCharacter(kindRaw: "baby", x: 400, y: 400, friendship: 10, hunger: 90)!
+            let s = world.spawnCharacter(kindRaw: "speaki", x: 410, y: 400, friendship: 10, hunger: 90)!
+            baby.state = .idle; baby.waitDurationMs = 99999.0
+            s.state = .idle; s.waitDurationMs = 99999.0
+            baby.isPendingEvolution = true
+            world.step(dtMs: 50.0)
+            assertTrue(world.pushOutRemainingMs > 0, "Baby -> Child evolution must trigger push-out")
+            let child = world.characters.first(where: { $0.kind == .child })!
+            stepWorld(world, seconds: 0.7)
+            assertTrue(s.pos.distance(to: child.pos) > 10.0, "Evolved ChildSpeaki must be pushed clear")
+        }
+        do {
+            let (world, _) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            _ = world.setOverlapSettings(OverlapPreset.strict.settings)
+            let child = world.spawnCharacter(kindRaw: "child", x: 400, y: 400, friendship: 10, hunger: 90)!
+            let s = world.spawnCharacter(kindRaw: "speaki", x: 410, y: 400, friendship: 10, hunger: 90)!
+            child.state = .idle; child.waitDurationMs = 99999.0
+            s.state = .idle; s.waitDurationMs = 99999.0
+            child.isPendingEvolution = true
+            world.step(dtMs: 50.0)
+            assertTrue(world.pushOutRemainingMs > 0, "Child -> Adult evolution must trigger push-out")
+            stepWorld(world, seconds: 0.7)
+            let adults = world.characters.filter { $0.kind == .speaki }
+            assertTrue(adults.count == 2 && adults[0].pos.distance(to: adults[1].pos) > 10.0, "Evolved AdultSpeaki must be pushed clear")
+        }
+
+        // (d) Bug 1 回帰：同一アイテム接近中の複数スピキが衝突しても確実にアイテム獲得＆消失音再生
+        do {
+            let (world, audio) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            _ = world.setOverlapSettings(OverlapPreset.strict.settings)
+            let s1 = world.spawnCharacter(kindRaw: "speaki", x: 320, y: 400, friendship: 10, hunger: 50.0)!
+            let s2 = world.spawnCharacter(kindRaw: "speaki", x: 340, y: 408, friendship: 10, hunger: 50.0)!
+            let s3 = world.spawnCharacter(kindRaw: "speaki", x: 360, y: 394, friendship: 10, hunger: 50.0)!
+            do {
+                _ = world.items.addItem(id: "Candy", x: 520, y: 400)
+            }
+            stepWorld(world, seconds: 3.5)
+            assertTrue(world.items.placedItems.isEmpty, "Candy must be consumed even when 3 Speakies collide approaching it")
+            assertTrue([s1, s2, s3].contains(where: { $0.stats.hunger > 50.0 }), "At least one Speaki must eat the Candy")
+            let missingCount = audio.playedSounds.filter { $0.fileName == "スピキガドコジャ.mp3" }.count
+            assertTrue(missingCount == 1, "Remaining Speakies must play スピキガドコジャ.mp3 once (got \(missingCount))")
+        }
+        do {
+            let (world, _) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            _ = world.setOverlapSettings(OverlapPreset.strict.settings)
+            var cfg = world.playtestConfig
+            cfg.permanentItemMaxUses = 0
+            cfg.itemBoredomCooldownSec = 30.0
+            _ = world.setPlaytestConfig(cfg)
+            let s1 = world.spawnCharacter(kindRaw: "speaki", x: 340, y: 400, friendship: 10, hunger: 80.0)!
+            let s2 = world.spawnCharacter(kindRaw: "speaki", x: 355, y: 405, friendship: 10, hunger: 80.0)!
+            let pumpkinUUID: UUID
+            do {
+                pumpkinUUID = world.items.addItem(id: "ToyPumpkin", x: 520, y: 400)!.uuid
+            }
+            stepWorld(world, seconds: 4.0)
+            assertTrue(s1.itemBoredomRemainingMs[pumpkinUUID] != nil, "Speaki 1 must reach and interact with reusable ToyPumpkin")
+            assertTrue(s2.itemBoredomRemainingMs[pumpkinUUID] != nil, "Speaki 2 must deflect around Speaki 1 and interact with ToyPumpkin")
+        }
+
+        // (e) Bug 2 回帰：外部強参照なしでアイテム削除しても ARC 解放されず スピキガドコジャ.mp3 が鳴る
+        do {
+            let (world, audio) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            let s = world.spawnCharacter(kindRaw: "speaki", x: 300, y: 400, friendship: 10, hunger: 50.0)!
+            do {
+                _ = world.items.addItem(id: "Candy", x: 520, y: 400)
+            }
+            stepWorld(world, seconds: 0.2)
+            assertTrue(s.state == .itemApproaching, "Speaki must be approaching Candy")
+            let removed = world.items.removeItemAt(x: 520, y: 400)
+            assertTrue(removed && world.items.placedItems.isEmpty, "Candy must be removed by right-click simulation")
+            stepWorld(world, seconds: 0.2)
+            let missingCount = audio.playedSounds.filter { $0.fileName == "スピキガドコジャ.mp3" }.count
+            assertTrue(s.state == .itemAction, "Speaki must enter missing-item .itemAction (got \(s.state))")
+            assertTrue(missingCount == 1, "スピキガドコジャ.mp3 must play once without external strong ref (got \(missingCount))")
+        }
+        // DeathWimple 孵化時も activeItem 強参照により即座に哀悼終了すること
+        do {
+            let (world, _) = makeTestWorld(catalog: catalog)
+            _ = world.social.setChatFrequency(0.0)
+            let mourner = world.spawnCharacter(kindRaw: "speaki", x: 380, y: 400, friendship: 10, hunger: 80.0)!
+            do {
+                _ = world.items.addItem(id: "DeathWimple", x: 410, y: 400)
+            }
+            stepWorld(world, seconds: 0.2)
+            assertTrue(mourner.state == .itemAction && mourner.currentAction == "DeathWimple" && mourner.activeItem != nil, "Mourner must hold activeItem for DeathWimple")
+            world.items.placedItems[0].elapsedMs = 9990.0
+            world.step(dtMs: 50.0) // 孵化（placedItems から削除）
+            assertTrue(world.items.placedItems.isEmpty, "DeathWimple must hatch and leave placedItems")
+            world.step(dtMs: 50.0) // 次フレームで deathWimpleHatched 検出
+            assertTrue(mourner.state != .itemAction, "Mourner must exit DeathWimple mourning immediately upon hatch (got \(mourner.state))")
+        }
+    }
+    print("✓ [24/24] Collision bounce, gated push-out, multi-Speaki item approach & ARC missing-item sound passed")
+
+    print("\n🎉 ALL 24 HEADLESS NATIVE VERIFICATION SUITES PASSED!")
 }
 
 try runAllTests()

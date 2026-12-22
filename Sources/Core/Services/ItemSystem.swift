@@ -11,6 +11,10 @@ public final class ItemSystem {
         self.world = world
     }
 
+    public func clearMissingSoundClaims() {
+        missingSoundClaimedItems.removeAll()
+    }
+
     public static func isPermanentPlaceableItem(_ def: ItemDefinition, id: String) -> Bool {
         def.isFood != true &&
         def.durability == nil &&
@@ -177,7 +181,10 @@ public final class ItemSystem {
             case .transform(let tr):
                 if let spawnType = tr.isAdult {
                     let scale: Double? = GameConstants.wimpleItemIDs.contains(item.id) ? item.sizeScale : nil
-                    _ = world.spawnCharacter(kindRaw: spawnType, x: item.pos.x, y: item.pos.y, explicitScale: scale)
+                    if let spawned = world.spawnCharacter(kindRaw: spawnType, x: item.pos.x, y: item.pos.y, explicitScale: scale),
+                       spawned.kind.isOverlapTarget {
+                        world.triggerPermittedPushOut()
+                    }
                     world.scheduleAutoSave()
                     continue
                 } else if let nextId = tr.nextId {

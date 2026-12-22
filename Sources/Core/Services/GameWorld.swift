@@ -78,7 +78,12 @@ public final class GameWorld {
     public var autoRotateObservationTarget: Bool = true
     public var observationRotateIntervalMs: Double = GameConstants.observationRotateIntervalSec * 1000.0
     public var observationRotateElapsedMs: Double = 0.0
+    public private(set) var pushOutRemainingMs: Double = 0.0
     public var pendingParticles: [ParticleEffectEvent] = []
+
+    public func triggerPermittedPushOut(durationMs: Double = 700.0) {
+        pushOutRemainingMs = max(pushOutRemainingMs, durationMs)
+    }
     private var transientRemovals: [(charId: Int, remainingMs: Double)] = []
     public var onUIInvalidate: (() -> Void)?
 
@@ -187,6 +192,9 @@ public final class GameWorld {
         characters.removeAll()
         items.placedItems.removeAll()
         items.itemCooldownsRemainingMs.removeAll()
+        items.clearMissingSoundClaims()
+        overlapResolver.resetBounceCooldowns()
+        pushOutRemainingMs = 0.0
         transientRemovals.removeAll()
         pendingParticles.removeAll()
         npcReturnCooldownsRemainingMs.removeAll()
@@ -258,7 +266,25 @@ public final class GameWorld {
             idx = min(idx - 1, characters.count - 1)
         }
 
-        _ = overlapResolver.resolveOverlaps(characters: characters, roomSize: roomSize, settings: overlapSettings, dtMs: dtMs)
+        if pushOutRemainingMs > 0 {
+            let moved = overlapResolver.resolveOverlaps(
+                characters: characters,
+                roomSize: roomSize,
+                settings: overlapSettings,
+                dtMs: dtMs
+            )
+            pushOutRemainingMs = max(0.0, pushOutRemainingMs - dtMs)
+            if moved == 0 {
+                pushOutRemainingMs = 0.0
+            }
+        } else {
+            _ = overlapResolver.resolveCollisionsWithBounce(
+                characters: characters,
+                roomSize: roomSize,
+                settings: overlapSettings,
+                dtMs: dtMs
+            )
+        }
     }
 
     private func updateHappinessAndFeeder(dtMs: Double) {
@@ -564,6 +590,7 @@ public final class GameWorld {
         let child = ChildSpeaki(id: baby.id, name: baby.name, x: baby.pos.x, y: baby.pos.y, stats: childStats)
         transferEvolutionRuntime(from: baby, to: child)
         characters.insert(child, at: min(idx, characters.count))
+        triggerPermittedPushOut()
         _ = audio.playSound(fileName: "チョワヨ.mp3", pitch: 1.2)
         scheduleAutoSave()
         onUIInvalidate?()
@@ -585,6 +612,7 @@ public final class GameWorld {
         let adult = AdultSpeaki(id: child.id, name: child.name, x: child.pos.x, y: child.pos.y, stats: adultStats)
         transferEvolutionRuntime(from: child, to: adult)
         characters.insert(adult, at: min(idx, characters.count))
+        triggerPermittedPushOut()
         _ = audio.playSound(fileName: "チョワヨ.mp3", pitch: 1.0)
         scheduleAutoSave()
         onUIInvalidate?()
@@ -610,6 +638,7 @@ public final class GameWorld {
 
     @discardableResult
     public func setAllCharactersScale(_ scale: Double) -> Double {
+        let previousScale = globalCharScale
         let clamped = GameConstants.clampScale(scale, fallback: globalCharScale)
         globalCharScale = clamped
         for c in characters where !c.isPendingDeletion && c.state != .dying {
@@ -617,6 +646,9 @@ public final class GameWorld {
         }
         for item in items.placedItems where GameConstants.wimpleItemIDs.contains(item.id) {
             _ = item.setScale(clamped)
+        }
+        if abs(clamped - previousScale) > 0.0001 {
+            triggerPermittedPushOut()
         }
         scheduleAutoSave()
         onUIInvalidate?()

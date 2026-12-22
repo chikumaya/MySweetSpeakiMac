@@ -200,6 +200,11 @@ struct PlaytestTuningPanelView: View {
                     .controlSize(.mini)
                 }
 
+                Text("通常は衝突時に跳ね返り、サイズ変更・成長時のみ押し出します")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
                 HStack(spacing: 6) {
                     ForEach(OverlapPreset.allCases, id: \.rawValue) { preset in
                         let isSelected = abs(vm.overlapSettings.minDistanceRatio - preset.settings.minDistanceRatio) < 0.01 &&
@@ -230,7 +235,7 @@ struct PlaytestTuningPanelView: View {
                 )
 
                 sliderRow(
-                    title: "押し出しの強さ",
+                    title: "跳ね返り・押し出しの強さ",
                     valueText: "\(Int((vm.overlapSettings.pushStrength * 100).rounded()))%",
                     value: Binding(
                         get: { vm.overlapSettings.pushStrength * 100.0 },

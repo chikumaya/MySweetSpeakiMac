@@ -122,9 +122,13 @@ public class CharacterEntity: Identifiable {
     public var postInteractionResetRemainingMs: Double? = nil
 
     // 見た目・音声状態
+    private static let missingLookAroundSound = "スピキガドコジャ.mp3"
+    private static let missingLookAroundFlipIntervalMs: Double = 500.0
     public var currentAsset: AssetVariation?
     public var currentAssetKey: String = ""
     public var currentVoice: VoicePlaybackHandle?
+    public private(set) var currentVoiceFileName: String? = nil
+    private var missingLookAroundFlipElapsedMs: Double = 0
     public var isPreparingVoice: Bool = false
     public var emojiOverlay: String? = nil
     public var emojiRemainingMs: Double? = nil
@@ -341,6 +345,19 @@ public class CharacterEntity: Identifiable {
                         friendNPCTouchCooldowns[npcId] = next
                     }
                 }
+            }
+        }
+
+        if currentVoiceFileName == Self.missingLookAroundSound {
+            if isVoicePlaying {
+                missingLookAroundFlipElapsedMs += dtMs
+                while missingLookAroundFlipElapsedMs >= Self.missingLookAroundFlipIntervalMs {
+                    missingLookAroundFlipElapsedMs -= Self.missingLookAroundFlipIntervalMs
+                    facingLeft.toggle()
+                }
+            } else {
+                currentVoiceFileName = nil
+                missingLookAroundFlipElapsedMs = 0
             }
         }
 
@@ -745,6 +762,8 @@ public class CharacterEntity: Identifiable {
         if let seq = asset.soundSequence, !seq.isEmpty {
             let handle = world.audio.playSequence(seq, pitch: effectivePitch, loop: asset.loopSound ?? false)
             currentVoice = handle
+            currentVoiceFileName = nil
+            missingLookAroundFlipElapsedMs = 0
             if let dur = asset.actionDuration, dur > 0 {
                 actionDurationMs = dur
             }
@@ -754,9 +773,13 @@ public class CharacterEntity: Identifiable {
         guard let file = asset.soundfile, !file.isEmpty else { return }
         let handle = world.audio.playSound(fileName: file, pitch: effectivePitch)
         currentVoice = handle
+        currentVoiceFileName = (handle != nil) ? file : nil
+        missingLookAroundFlipElapsedMs = 0
         handle?.onEnded = { [weak self, weak handle] in
             if self?.currentVoice === handle {
                 self?.currentVoice = nil
+                self?.currentVoiceFileName = nil
+                self?.missingLookAroundFlipElapsedMs = 0
             }
         }
         if let dur = asset.actionDuration, dur > 0 {
@@ -769,6 +792,8 @@ public class CharacterEntity: Identifiable {
     public func stopCurrentVoice() {
         currentVoice?.stop()
         currentVoice = nil
+        currentVoiceFileName = nil
+        missingLookAroundFlipElapsedMs = 0
     }
 
     public func stopCriticalWail() {

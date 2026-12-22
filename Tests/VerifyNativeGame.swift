@@ -32,6 +32,7 @@ final class MockAudioService: AudioPlaying {
     var playedSounds: [(fileName: String, pitch: Double)] = []
     var playedSequences: [(files: [String], pitch: Double, loop: Bool)] = []
     var activeHandles: [MockVoiceHandle] = []
+    var soundDurations: [String: Double] = [:]
 
     func loadResources(catalog: GameCatalog) {}
     func startBGM() {}
@@ -59,7 +60,8 @@ final class MockAudioService: AudioPlaying {
 
     func playSound(fileName: String, pitch: Double) -> VoicePlaybackHandle? {
         playedSounds.append((fileName, pitch))
-        let h = MockVoiceHandle(durationSec: 1.0)
+        let dur = soundDurations[fileName] ?? 1.0
+        let h = MockVoiceHandle(durationSec: dur)
         activeHandles.append(h)
         return h
     }
@@ -942,6 +944,59 @@ func runAllTests() throws {
             assertTrue(sMiss.currentAsset?.imagefile == "speaki_normal_idle_1.png", "Missing item must use normal idle image (got \(sMiss.currentAsset?.imagefile ?? "nil"))")
             stepWorld(world, seconds: 2.0)
             assertNear(sMiss.stats.friendship, -2.0, tol: 0.1, "Missing item -1.0/s * 2s = -2.0")
+        }
+
+        // (e2) スピキガドコジャ.mp3 再生中は 0.5秒ごとに左右反転し、再生終了・停止・抑制時は反転しない
+        do {
+            let (world, audio) = makeTestWorld(catalog: catalog)
+            audio.soundDurations["スピキガドコジャ.mp3"] = 1.78
+            let s1 = world.spawnCharacter(kindRaw: "speaki", x: 300, y: 500, friendship: 0, hunger: 80)!
+            let s2 = world.spawnCharacter(kindRaw: "speaki", x: 700, y: 500, friendship: 0, hunger: 80)!
+            s1.facingLeft = true
+            s2.facingLeft = true
+
+            let vanished = world.items.addItem(id: "Candy", x: 500, y: 500)!
+            _ = world.items.removeItem(vanished)
+            s1.performItemAction(vanished, world: world)
+            s2.performItemAction(vanished, world: world) // 2体目は音声抑制
+            assertTrue(s1.currentVoiceFileName == "スピキガドコジャ.mp3", "First speaki must play スピキガドコジャ.mp3")
+            assertTrue(s2.currentVoiceFileName == nil, "Suppressed second speaki must not track スピキガドコジャ.mp3")
+
+            stepWorld(world, seconds: 0.45)
+            assertTrue(s1.facingLeft == true, "Must NOT flip before 0.5s")
+            assertTrue(s2.facingLeft == true, "Suppressed speaki must NOT flip")
+
+            stepWorld(world, seconds: 0.10) // 0.55s
+            assertTrue(s1.facingLeft == false, "Must flip #1 at 0.5s")
+            assertTrue(s2.facingLeft == true, "Suppressed speaki must NOT flip at 0.55s")
+
+            stepWorld(world, seconds: 0.50) // 1.05s
+            assertTrue(s1.facingLeft == true, "Must flip #2 at 1.0s")
+
+            stepWorld(world, seconds: 0.50) // 1.55s
+            assertTrue(s1.facingLeft == false, "Must flip #3 at 1.5s")
+
+            stepWorld(world, seconds: 0.30) // 1.85s (音声1.78s終了直後、itemAction継続中)
+            assertTrue(s1.facingLeft == false, "Must NOT flip after playback ends (1.85s)")
+            assertTrue(s1.currentVoiceFileName == nil, "currentVoiceFileName must clear after playback ends (got \(s1.currentVoiceFileName ?? "nil"))")
+
+            stepWorld(world, seconds: 0.50) // 2.35s
+            assertTrue(s1.facingLeft == false, "Must NOT flip at 2.35s")
+            assertTrue(s2.facingLeft == true, "Suppressed speaki must remain unflipped")
+
+            // 途中停止(stopCurrentVoice)で即座に反転停止
+            let (stopWorld, stopAudio) = makeTestWorld(catalog: catalog)
+            stopAudio.soundDurations["スピキガドコジャ.mp3"] = 1.78
+            let s3 = stopWorld.spawnCharacter(kindRaw: "speaki", x: 400, y: 650, friendship: 0, hunger: 80)!
+            let vanished2 = stopWorld.items.addItem(id: "Candy", x: 420, y: 650)!
+            _ = stopWorld.items.removeItem(vanished2)
+            s3.performItemAction(vanished2, world: stopWorld)
+            s3.facingLeft = true
+            stepWorld(stopWorld, seconds: 0.55)
+            assertTrue(s3.facingLeft == false, "s3 must flip #1 at 0.5s before stop")
+            s3.stopCurrentVoice()
+            stepWorld(stopWorld, seconds: 1.2)
+            assertTrue(s3.facingLeft == false, "s3 must NOT flip after stopCurrentVoice()")
         }
 
         // (f) 空腹度<30 で 機嫌 -1.0 持続（下限 -50、-49.5 以下で絶望死へ移行）

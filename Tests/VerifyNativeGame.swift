@@ -300,25 +300,49 @@ func runAllTests() throws {
     }
     print("✓ [7/21] BrokenHobagi sound & single missing item sound passed")
 
-    // 8. 個別・一括スケーリング(100%-400%)連動（あたり判定・反応距離・移動速度・Wimple継承）
+    // 8. スピキ一括・NPC/アイテム一括スケーリング(100%-400%)分離＆連動
     do {
         let (world, _) = makeTestWorld(catalog: catalog)
         let s = world.spawnCharacter(kindRaw: "speaki", x: 300, y: 300)!
+        let uninse = world.spawnCharacter(kindRaw: "uninse", x: 400, y: 300)!
+        let existingWimple = world.items.addItem(id: "Wimple", x: 450, y: 500)!
+        let pumpkin = world.items.addItem(id: "ToyPumpkin", x: 550, y: 500)!
         let baseSpeed = s.getMoveSpeed()
         let baseRange = s.stats.itemReactionRange(baseRange: 500.0)
         let baseHit = s.stats.hitRadius
 
-        _ = world.setAllCharactersScale(3.5)
-        assertNear(s.stats.sizeScale, 3.5, "Global scale updated character scale to 3.5")
+        _ = world.setSpeakiScale(3.5)
+        assertNear(s.stats.sizeScale, 3.5, "Speaki bulk scale updated character scale to 3.5")
+        assertNear(existingWimple.sizeScale, 3.5, "Existing Wimple follows Speaki bulk scale 3.5")
         assertNear(s.stats.scaledSize, 160.0 * 3.5, "scaledSize scaled 3.5x")
         assertNear(s.stats.hitRadius, baseHit * 3.5, "hitRadius scaled 3.5x")
         assertNear(s.stats.itemReactionRange(baseRange: 500.0), baseRange * 3.5, "reaction range scaled 3.5x")
         assertNear(s.getMoveSpeed(), baseSpeed * 3.5, "moveSpeed scaled 3.5x")
+        assertNear(uninse.stats.sizeScale, 1.0, "NPC must stay 1.0 when Speaki bulk scale changes")
+        assertNear(pumpkin.sizeScale, 1.0, "Non-Wimple item must stay 1.0 when Speaki bulk scale changes")
 
         let wimple = world.items.addItem(id: "Wimple", x: 500, y: 500)!
-        assertNear(wimple.sizeScale, 3.5, "Wimple inherits global scale 3.5")
+        assertNear(wimple.sizeScale, 3.5, "Newly placed Wimple inherits Speaki bulk scale 3.5")
+
+        let (world2, _) = makeTestWorld(catalog: catalog)
+        let s2 = world2.spawnCharacter(kindRaw: "speaki", x: 300, y: 300)!
+        let uninse2 = world2.spawnCharacter(kindRaw: "uninse", x: 400, y: 300)!
+        let w2 = world2.items.addItem(id: "Wimple", x: 450, y: 500)!
+        let pumpkin2 = world2.items.addItem(id: "ToyPumpkin", x: 550, y: 500)!
+        _ = world2.setSpeakiScale(3.5)
+        world2.step(dtMs: 800.0)
+        _ = world2.setNPCAndItemScale(2.5)
+        assertNear(uninse2.stats.sizeScale, 2.5, "Existing NPC follows NPC/item bulk scale 2.5")
+        assertNear(pumpkin2.sizeScale, 2.5, "Existing non-Wimple item follows NPC/item bulk scale 2.5")
+        let posher = world2.spawnCharacter(kindRaw: "posher", x: 600, y: 300)!
+        let candy = world2.items.addItem(id: "Candy", x: 650, y: 500)!
+        assertNear(posher.stats.sizeScale, 2.5, "Newly spawned NPC inherits NPC/item bulk scale 2.5")
+        assertNear(candy.sizeScale, 2.5, "Newly placed item inherits NPC/item bulk scale 2.5")
+        assertNear(s2.stats.sizeScale, 3.5, "Speaki must stay 3.5 when NPC/item bulk scale changes")
+        assertNear(w2.sizeScale, 3.5, "Wimple must stay 3.5 when NPC/item bulk scale changes")
+        assertTrue(world2.pushOutRemainingMs == 0, "NPC/item bulk scale change must NOT trigger Speaki push-out")
     }
-    print("✓ [8/21] Scaling 100%-400% (hitbox, range, speed, Wimple) passed")
+    print("✓ [8/21] Bulk scaling split (Speaki/Wimple vs NPC/items) passed")
 
     // 9. スピキ同士のみ楕円ソフト重なり制限（NPCは対象外）
     do {
@@ -349,13 +373,18 @@ func runAllTests() throws {
         let (world1, _) = makeTestWorld(catalog: catalog, savePath: tmpFile)
         world1.plastics = 42
         world1.happiness = 1234.0
-        _ = world1.setAllCharactersScale(2.25)
+        _ = world1.setSpeakiScale(2.25)
+        _ = world1.setNPCAndItemScale(1.75)
+        world1.unlocks.uninse = true
+        world1.settings.uninseEnabled = true
+        _ = world1.spawnCharacter(kindRaw: "uninse", x: 500, y: 300)
         _ = world1.setOverlapSettings(OverlapPreset.strict.settings)
         _ = world1.social.setChatGain(7)
         _ = world1.social.setChatFrequency(2.5)
         let s = world1.spawnCharacter(kindRaw: "speaki", x: 350, y: 450, explicitName: "てすとスピキ")!
         world1.toggleHighlight(id: s.id)
         _ = world1.items.addItem(id: "Wimple", x: 600, y: 500)
+        _ = world1.items.addItem(id: "ToyPumpkin", x: 700, y: 500)
         assertTrue(world1.save.saveNow(), "saveNow must write JSON")
 
         let (world2, _) = makeTestWorld(catalog: catalog, savePath: tmpFile)
@@ -364,12 +393,17 @@ func runAllTests() throws {
         assertTrue(world2.plastics == 42, "Restored plastics must match")
         assertNear(world2.happiness, 1234.0, "Restored happiness must match")
         assertNear(world2.globalCharScale, 2.25, "Restored globalCharScale must match")
+        assertNear(world2.globalNPCItemScale, 1.75, "Restored globalNPCItemScale must match")
         assertTrue(world2.chatGain == 7, "Restored chatGain must match")
         assertNear(world2.chatFrequency, 2.5, "Restored chatFrequency must match")
-        assertTrue(world2.characters.first?.name == "てすとスピキ", "Restored Speaki name must match")
+        assertTrue(world2.characters.first(where: { $0.kind.isPlayable })?.name == "てすとスピキ", "Restored Speaki name must match")
         assertTrue(world2.highlightedCharId == s.id, "Restored highlightedCharId must match")
         let restoredWimple = world2.items.placedItems.first(where: { $0.id == "Wimple" })
         assertTrue(restoredWimple != nil && abs((restoredWimple?.sizeScale ?? 0) - 2.25) < 0.01, "Restored Wimple scale must match 2.25")
+        let restoredPumpkin = world2.items.placedItems.first(where: { $0.id == "ToyPumpkin" })
+        assertTrue(restoredPumpkin != nil && abs((restoredPumpkin?.sizeScale ?? 0) - 1.75) < 0.01, "Restored ToyPumpkin scale must match 1.75")
+        let restoredUninse = world2.characters.first(where: { $0.kind == .uninse })
+        assertTrue(restoredUninse != nil && abs((restoredUninse?.stats.sizeScale ?? 0) - 1.75) < 0.01, "Restored uninse scale must match 1.75")
     }
     print("✓ [10/21] AutoSave & Restore roundtrip passed")
 

@@ -100,6 +100,7 @@ public struct SaveSnapshot: Codable, Equatable {
     public var maxHappiness: Double
     public var isGameCleared: Bool
     public var globalCharScale: Double
+    public var globalNPCItemScale: Double? = nil
     public var overlapSettings: OverlapSettings
     public var chatGain: Int
     public var chatFrequency: Double

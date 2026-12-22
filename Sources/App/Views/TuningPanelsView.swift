@@ -172,17 +172,34 @@ struct PlaytestTuningPanelView: View {
 
             Divider()
 
-            // 一括サイズ
-            sliderRow(
-                title: "一括サイズ",
-                valueText: "\(Int((vm.globalCharScale * 100).rounded()))%",
-                value: Binding(
-                    get: { vm.globalCharScale * 100.0 },
-                    set: { vm.setAllCharactersScale($0 / 100.0) }
-                ),
-                range: 100...400,
-                step: 5
-            )
+            // 一括サイズ（スピキ一括 / NPC・アイテム一括）
+            VStack(alignment: .leading, spacing: 6) {
+                Text("一括サイズ")
+                    .font(.caption.bold())
+                    .foregroundColor(.secondary)
+
+                sliderRow(
+                    title: "スピキ一括",
+                    valueText: "\(Int((vm.globalCharScale * 100).rounded()))%",
+                    value: Binding(
+                        get: { vm.globalCharScale * 100.0 },
+                        set: { vm.setSpeakiScale($0 / 100.0) }
+                    ),
+                    range: 100...400,
+                    step: 5
+                )
+
+                sliderRow(
+                    title: "NPC・アイテム一括",
+                    valueText: "\(Int((vm.globalNPCItemScale * 100).rounded()))%",
+                    value: Binding(
+                        get: { vm.globalNPCItemScale * 100.0 },
+                        set: { vm.setNPCAndItemScale($0 / 100.0) }
+                    ),
+                    range: 100...400,
+                    step: 5
+                )
+            }
 
             Divider()
 

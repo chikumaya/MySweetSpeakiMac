@@ -30,7 +30,6 @@ struct SpeakiRowSnapshot: Identifiable, Equatable {
     let friendship: Double
     let hunger: Double
     let mood: Double
-    let sizeScale: Double
 }
 
 struct NPCRowSnapshot: Identifiable, Equatable {
@@ -38,7 +37,6 @@ struct NPCRowSnapshot: Identifiable, Equatable {
     let characterType: String
     let name: String
     let stateLabel: String
-    let sizeScale: Double
     let completedActions: Int
     let maxActions: Int
 }
@@ -64,6 +62,7 @@ final class GameViewModel: ObservableObject {
     @Published private(set) var isGiftUIVisible: Bool = false
     @Published private(set) var highlightedCharId: Int? = nil
     @Published private(set) var globalCharScale: Double = 1.0
+    @Published private(set) var globalNPCItemScale: Double = 1.0
     @Published private(set) var overlapSettings: OverlapSettings = .default
     @Published private(set) var chatGain: Int = GameConstants.chatGainDefault
     @Published private(set) var chatFrequency: Double = GameConstants.chatFreqDefault
@@ -168,6 +167,7 @@ final class GameViewModel: ObservableObject {
         if isGiftUIVisible != world.isGiftUIVisible { isGiftUIVisible = world.isGiftUIVisible }
         if highlightedCharId != world.highlightedCharId { highlightedCharId = world.highlightedCharId }
         if abs(globalCharScale - world.globalCharScale) > 0.001 { globalCharScale = world.globalCharScale }
+        if abs(globalNPCItemScale - world.globalNPCItemScale) > 0.001 { globalNPCItemScale = world.globalNPCItemScale }
         if overlapSettings != world.overlapSettings { overlapSettings = world.overlapSettings }
         if chatGain != world.chatGain { chatGain = world.chatGain }
         if abs(chatFrequency - world.chatFrequency) > 0.001 { chatFrequency = world.chatFrequency }
@@ -209,8 +209,7 @@ final class GameViewModel: ObservableObject {
                 isHighlighted: world.highlightedCharId == c.id,
                 friendship: c.stats.friendship,
                 hunger: c.stats.hunger,
-                mood: c.stats.mood,
-                sizeScale: c.stats.sizeScale
+                mood: c.stats.mood
             )
         }
         if playableCharacters != nextPlayable {
@@ -233,7 +232,6 @@ final class GameViewModel: ObservableObject {
                 characterType: c.characterType,
                 name: c.name,
                 stateLabel: displayStateLabel(for: c),
-                sizeScale: c.stats.sizeScale,
                 completedActions: completed,
                 maxActions: maxAct
             )
@@ -381,16 +379,13 @@ final class GameViewModel: ObservableObject {
         syncSnapshotFromWorld()
     }
 
-    func setCharacterScale(id: Int, scale: Double) {
-        if let char = world.characters.first(where: { $0.id == id }) {
-            _ = char.stats.setScale(scale)
-            world.scheduleAutoSave()
-            syncSnapshotFromWorld()
-        }
+    func setSpeakiScale(_ scale: Double) {
+        _ = world.setSpeakiScale(scale)
+        syncSnapshotFromWorld()
     }
 
-    func setAllCharactersScale(_ scale: Double) {
-        _ = world.setAllCharactersScale(scale)
+    func setNPCAndItemScale(_ scale: Double) {
+        _ = world.setNPCAndItemScale(scale)
         syncSnapshotFromWorld()
     }
 

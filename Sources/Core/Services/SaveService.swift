@@ -87,7 +87,7 @@ public final class SaveService {
                 maxDurability: it.maxDurability,
                 isInitialGift: it.isInitialGift,
                 elapsedMs: it.elapsedMs,
-                sizeScale: GameConstants.wimpleItemIDs.contains(it.id) ? it.sizeScale : nil
+                sizeScale: it.sizeScale
             )
         }
 
@@ -99,6 +99,7 @@ public final class SaveService {
             maxHappiness: world.maxHappiness,
             isGameCleared: world.isGameCleared,
             globalCharScale: world.globalCharScale,
+            globalNPCItemScale: world.globalNPCItemScale,
             overlapSettings: world.overlapSettings.sanitized(),
             chatGain: GameConstants.sanitizeChatGain(world.chatGain),
             chatFrequency: GameConstants.sanitizeChatFrequency(world.chatFrequency),
@@ -186,6 +187,7 @@ public final class SaveService {
         world.maxHappiness = snapshot.maxHappiness > 0 ? snapshot.maxHappiness : 5000.0
         world.isGameCleared = snapshot.isGameCleared
         world.globalCharScale = GameConstants.clampScale(snapshot.globalCharScale)
+        world.globalNPCItemScale = GameConstants.clampScale(snapshot.globalNPCItemScale ?? 1.0)
         world.overlapSettings = snapshot.overlapSettings.sanitized()
         world.chatGain = GameConstants.sanitizeChatGain(snapshot.chatGain)
         world.chatFrequency = GameConstants.sanitizeChatFrequency(snapshot.chatFrequency)
@@ -237,7 +239,7 @@ public final class SaveService {
                 let pos = snapshot.npcPositions[key]
                 let nx = pos.map { clampX($0.x) } ?? (world.roomSize.width / 2.0)
                 let ny = pos.map { clampY($0.y) } ?? 100.0
-                _ = world.spawnCharacter(kindRaw: key, x: nx, y: ny, explicitScale: pos?.sizeScale)
+                _ = world.spawnCharacter(kindRaw: key, x: nx, y: ny, explicitScale: world.globalNPCItemScale)
             }
         }
 

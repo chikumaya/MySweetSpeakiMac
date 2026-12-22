@@ -43,6 +43,7 @@ public final class GameWorld {
     public var isPausedForDebug: Bool = false
 
     public var globalCharScale: Double = 1.0
+    public var globalNPCItemScale: Double = 1.0
     public var overlapSettings: OverlapSettings = .default
     public var chatGain: Int = GameConstants.chatGainDefault
     public var chatFrequency: Double = GameConstants.chatFreqDefault
@@ -122,6 +123,7 @@ public final class GameWorld {
         highlightedCharId = nil
         observationRotateElapsedMs = 0.0
         globalCharScale = 1.0
+        globalNPCItemScale = 1.0
         overlapSettings = .default
         chatGain = GameConstants.chatGainDefault
         chatFrequency = GameConstants.chatFreqDefault
@@ -175,6 +177,7 @@ public final class GameWorld {
         happiness = 0
         isGameCleared = false
         globalCharScale = 1.0
+        globalNPCItemScale = 1.0
         overlapSettings = .default
         chatGain = GameConstants.chatGainDefault
         chatFrequency = GameConstants.chatFreqDefault
@@ -364,7 +367,8 @@ public final class GameWorld {
 
         let px = x ?? (roomSize.width * 0.4 + Double.random(in: -50...50))
         let py = y ?? (roomSize.height * 0.5 + Double.random(in: -50...50))
-        let scale = GameConstants.clampScale(explicitScale ?? globalCharScale)
+        let defaultScale = kind.isPlayable ? globalCharScale : globalNPCItemScale
+        let scale = GameConstants.clampScale(explicitScale ?? defaultScale)
 
         let charName: String
         if let n = explicitName, !n.isEmpty {
@@ -440,7 +444,7 @@ public final class GameWorld {
         guard let kind = CharacterKind(rawValue: saved.characterType), kind.isPlayable else { return nil }
         let defaultBase = kind == .baby ? 60.0 : (kind == .child ? 80.0 : 160.0)
         let baseSize = saved.baseSize > 0 ? saved.baseSize : defaultBase
-        let scale = GameConstants.clampScale(saved.sizeScale)
+        let scale = GameConstants.clampScale(globalCharScale)
         let stats = CharacterStats(
             friendship: saved.friendship,
             hunger: saved.hunger,
@@ -637,11 +641,11 @@ public final class GameWorld {
     }
 
     @discardableResult
-    public func setAllCharactersScale(_ scale: Double) -> Double {
+    public func setSpeakiScale(_ scale: Double) -> Double {
         let previousScale = globalCharScale
         let clamped = GameConstants.clampScale(scale, fallback: globalCharScale)
         globalCharScale = clamped
-        for c in characters where !c.isPendingDeletion && c.state != .dying {
+        for c in characters where c.kind.isPlayable && !c.isPendingDeletion && c.state != .dying {
             _ = c.stats.setScale(clamped)
         }
         for item in items.placedItems where GameConstants.wimpleItemIDs.contains(item.id) {
@@ -653,6 +657,26 @@ public final class GameWorld {
         scheduleAutoSave()
         onUIInvalidate?()
         return clamped
+    }
+
+    @discardableResult
+    public func setNPCAndItemScale(_ scale: Double) -> Double {
+        let clamped = GameConstants.clampScale(scale, fallback: globalNPCItemScale)
+        globalNPCItemScale = clamped
+        for c in characters where !c.kind.isPlayable && !c.isPendingDeletion && c.state != .dying {
+            _ = c.stats.setScale(clamped)
+        }
+        for item in items.placedItems where !GameConstants.wimpleItemIDs.contains(item.id) {
+            _ = item.setScale(clamped)
+        }
+        scheduleAutoSave()
+        onUIInvalidate?()
+        return clamped
+    }
+
+    @discardableResult
+    public func setAllCharactersScale(_ scale: Double) -> Double {
+        setSpeakiScale(scale)
     }
 
     @discardableResult

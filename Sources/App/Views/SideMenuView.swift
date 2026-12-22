@@ -251,7 +251,7 @@ struct SideMenuView: View {
                             .foregroundColor(.secondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         ForEach(vm.npcCharacters) { npc in
-                            NPCRowCard(npc: npc, vm: vm)
+                            NPCRowCard(npc: npc)
                         }
                     }
                 }
@@ -375,24 +375,6 @@ private struct SpeakiRowCard: View {
                     statMiniBar(title: "満腹", value: row.hunger, maxVal: 100.0, label: String(format: "%.0f", row.hunger), tint: row.hunger > 30 ? .green : .red)
                 }
             }
-
-            HStack(spacing: 6) {
-                Text("大きさ")
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-                Slider(
-                    value: Binding(
-                        get: { row.sizeScale * 100.0 },
-                        set: { vm.setCharacterScale(id: row.id, scale: $0 / 100.0) }
-                    ),
-                    in: 100...400,
-                    step: 5
-                )
-                .controlSize(.mini)
-                Text("\(Int((row.sizeScale * 100).rounded()))%")
-                    .font(.caption2.monospacedDigit())
-                    .frame(width: 36, alignment: .trailing)
-            }
         }
         .padding(8)
         .background(row.isHighlighted ? Color.orange.opacity(0.12) : Color.secondary.opacity(0.07))
@@ -419,7 +401,6 @@ private struct SpeakiRowCard: View {
 
 private struct NPCRowCard: View {
     let npc: NPCRowSnapshot
-    @ObservedObject var vm: GameViewModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -436,21 +417,6 @@ private struct NPCRowCard: View {
                         .cornerRadius(4)
                 }
                 Text(npc.stateLabel).font(.caption2).foregroundColor(.secondary)
-            }
-            HStack(spacing: 6) {
-                Text("大きさ").font(.caption2).foregroundColor(.secondary)
-                Slider(
-                    value: Binding(
-                        get: { npc.sizeScale * 100.0 },
-                        set: { vm.setCharacterScale(id: npc.id, scale: $0 / 100.0) }
-                    ),
-                    in: 100...400,
-                    step: 5
-                )
-                .controlSize(.mini)
-                Text("\(Int((npc.sizeScale * 100).rounded()))%")
-                    .font(.caption2.monospacedDigit())
-                    .frame(width: 36, alignment: .trailing)
             }
         }
         .padding(7)

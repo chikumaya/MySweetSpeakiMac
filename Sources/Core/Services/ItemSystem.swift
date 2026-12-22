@@ -83,8 +83,9 @@ public final class ItemSystem {
         }
 
         let isWimple = GameConstants.wimpleItemIDs.contains(id)
-        let wimpleScale = isWimple ? GameConstants.clampScale(explicitScale ?? world.globalCharScale) : 1.0
-        let item = ItemEntity(id: id, definition: itemDef, x: x, y: y, type: itemDef.type ?? type, sizeScale: wimpleScale, isInitialGift: true)
+        let defaultScale = isWimple ? world.globalCharScale : world.globalNPCItemScale
+        let itemScale = GameConstants.clampScale(explicitScale ?? defaultScale)
+        let item = ItemEntity(id: id, definition: itemDef, x: x, y: y, type: itemDef.type ?? type, sizeScale: itemScale, isInitialGift: true)
         if Self.isPermanentPlaceableItem(itemDef, id: id) && world.playtestConfig.permanentItemMaxUses > 0 {
             item.maxDurability = world.playtestConfig.permanentItemMaxUses
             item.durability = item.maxDurability
@@ -249,7 +250,7 @@ public final class ItemSystem {
     public func restoreItem(_ saved: SavedItemRecord) -> ItemEntity? {
         guard let def = world.catalog.items[saved.id], !saved.id.hasPrefix("NPC_action_") else { return nil }
         let isWimple = GameConstants.wimpleItemIDs.contains(saved.id)
-        let scale = isWimple ? GameConstants.clampScale(saved.sizeScale ?? world.globalCharScale) : 1.0
+        let scale = GameConstants.clampScale(isWimple ? world.globalCharScale : world.globalNPCItemScale)
         let item = ItemEntity(
             id: saved.id,
             definition: def,

@@ -270,8 +270,96 @@ func runAllTests() throws {
         _ = world.social.setChatFrequency(5.0)
         let highParams = world.social.getSocialRequestParams(baseIntervalMs: 5000, baseChance: 0.2)
         assertTrue(highParams.allowAutoChat && highParams.intervalMs < 5000 && highParams.chance > 0.2, "chatFrequency=5 must accelerate CHAT")
+
+        // (1) 通常アイテム(Candy)配置では CHAT を中断しない
+        do {
+            let (w, _) = makeTestWorld(catalog: catalog)
+            let a = w.spawnCharacter(kindRaw: "speaki", x: 400, y: 400, friendship: 0, hunger: 60)!
+            let b = w.spawnCharacter(kindRaw: "speaki", x: 480, y: 400, friendship: 0, hunger: 60)!
+            assertTrue(w.social.requestSocialAction(initiator: a, target: b, actionId: "CHAT"), "CHAT must start")
+            stepWorld(w, seconds: 2.0)
+            assertTrue(w.social.isInChat(a) && w.social.isInChat(b), "Both must be in active CHAT")
+            _ = w.items.addItem(id: "Candy", x: 440, y: 400)
+            assertTrue(w.social.isInChat(a) && w.social.isInChat(b), "Normal item (Candy) must NOT interrupt CHAT")
+        }
+
+        // (2) 悲嘆範囲内の仲間が死亡(.dying)したら CHAT を中断し、両者に悲しみを付与する
+        do {
+            let (w, _) = makeTestWorld(catalog: catalog)
+            var cfg = w.playtestConfig
+            cfg.griefShockEnabled = true
+            cfg.griefShockRadius = 400.0
+            _ = w.setPlaytestConfig(cfg)
+            let a = w.spawnCharacter(kindRaw: "speaki", x: 400, y: 400, friendship: 0, hunger: 80)!
+            let b = w.spawnCharacter(kindRaw: "speaki", x: 480, y: 400, friendship: 0, hunger: 80)!
+            let c = w.spawnCharacter(kindRaw: "speaki", x: 440, y: 500, friendship: 0, hunger: 80)!
+            assertTrue(w.social.requestSocialAction(initiator: a, target: b, actionId: "CHAT"), "CHAT must start")
+            stepWorld(w, seconds: 2.0)
+            assertTrue(a.state == .gameReaction && b.state == .gameReaction && w.social.isInChat(a) && w.social.isInChat(b), "Both must reach active CHAT")
+
+            c.stats.hunger = 0.01
+            stepWorld(w, seconds: 0.2)
+            assertTrue(c.state == .dying, "Ally c must enter .dying")
+            assertTrue(!w.social.isInChat(a) && !w.social.isInChat(b), "Nearby ally death must cancel CHAT for both partners")
+            assertNear(a.stats.mood, -2.5, tol: 0.05, "Interrupted partner a must have mood=-2.5 (got \(a.stats.mood))")
+            assertNear(b.stats.mood, -2.5, tol: 0.05, "Interrupted partner b must have mood=-2.5 (got \(b.stats.mood))")
+            assertTrue(a.emotion == .sad && b.emotion == .sad, "Both interrupted partners must be .sad")
+            assertTrue(a.emojiOverlay == "😢" && b.emojiOverlay == "😢", "Both interrupted partners must keep 😢 emoji (a=\(a.emojiOverlay ?? "nil"), b=\(b.emojiOverlay ?? "nil"))")
+        }
+
+        // (3) CHAT 中の当事者自身が死亡(.dying)したら相手も即座に CHAT 解除（死亡時ヌンデ.mp3は維持）
+        do {
+            let (w, audio) = makeTestWorld(catalog: catalog)
+            let a = w.spawnCharacter(kindRaw: "speaki", x: 400, y: 400, friendship: 0, hunger: 80)!
+            let b = w.spawnCharacter(kindRaw: "speaki", x: 480, y: 400, friendship: 0, hunger: 80)!
+            assertTrue(w.social.requestSocialAction(initiator: a, target: b, actionId: "CHAT"), "CHAT must start")
+            stepWorld(w, seconds: 2.0)
+            assertTrue(w.social.isInChat(a) && w.social.isInChat(b), "Both must be in active CHAT")
+
+            audio.playedSounds.removeAll()
+            a.stats.hunger = 0.01
+            stepWorld(w, seconds: 0.2)
+            assertTrue(a.state == .dying, "Partner a must enter .dying")
+            assertTrue(!w.social.isInChat(a) && !w.social.isInChat(b), "Self-death must immediately cancel CHAT for partner b")
+            assertTrue(audio.playedSounds.contains(where: { $0.fileName == "ヌンデ.mp3" }), "Death sound ヌンデ.mp3 must still play when dying from CHAT")
+        }
+
+        // (4) DeathWimple 出現で CHAT を中断して外周リングへ移行する
+        do {
+            let (w, _) = makeTestWorld(catalog: catalog)
+            let a = w.spawnCharacter(kindRaw: "speaki", x: 400, y: 400, friendship: 0, hunger: 80)!
+            let b = w.spawnCharacter(kindRaw: "speaki", x: 480, y: 400, friendship: 0, hunger: 80)!
+            assertTrue(w.social.requestSocialAction(initiator: a, target: b, actionId: "CHAT"), "CHAT must start")
+            stepWorld(w, seconds: 2.0)
+            assertTrue(w.social.isInChat(a) && w.social.isInChat(b), "Both must be in active CHAT")
+
+            let dw = w.items.addItem(id: "DeathWimple", x: 440, y: 400)!
+            assertTrue(!w.social.isInChat(a) && !w.social.isInChat(b), "DeathWimple spawn must interrupt CHAT for both")
+            assertTrue((a.state == .itemApproaching || a.state == .itemAction) && (b.state == .itemApproaching || b.state == .itemAction), "Both must move toward DeathWimple ring")
+            assertTrue((a.targetItem === dw || a.activeItem === dw) && (b.targetItem === dw || b.activeItem === dw), "Both must target the spawned DeathWimple")
+        }
+
+        // (5) 悲嘆範囲外の仲間が死亡しても CHAT は中断しない
+        do {
+            let (w, _) = makeTestWorld(catalog: catalog)
+            var cfg = w.playtestConfig
+            cfg.griefShockEnabled = true
+            cfg.griefShockRadius = 400.0
+            _ = w.setPlaytestConfig(cfg)
+            let a = w.spawnCharacter(kindRaw: "speaki", x: 400, y: 400, friendship: 0, hunger: 80)!
+            let b = w.spawnCharacter(kindRaw: "speaki", x: 480, y: 400, friendship: 0, hunger: 80)!
+            let c = w.spawnCharacter(kindRaw: "speaki", x: 1200, y: 400, friendship: 0, hunger: 80)!
+            assertTrue(w.social.requestSocialAction(initiator: a, target: b, actionId: "CHAT"), "CHAT must start")
+            stepWorld(w, seconds: 2.0)
+            assertTrue(w.social.isInChat(a) && w.social.isInChat(b), "Both must be in active CHAT")
+
+            c.stats.hunger = 0.01
+            stepWorld(w, seconds: 0.2)
+            assertTrue(c.state == .dying, "Far ally c must enter .dying")
+            assertTrue(w.social.isInChat(a) && w.social.isInChat(b), "Far ally death outside griefShockRadius must NOT interrupt CHAT")
+        }
     }
-    print("✓ [6/21] CHAT duration, continuous +n*m integration, slap-only cancel & frequency passed")
+    print("✓ [6/21] CHAT duration, continuous +n*m integration, slap/ally-death cancel & frequency passed")
 
     // 7. BrokenHobagi ランダムサウンド & アイテム消失 スピキガドコジャ.mp3 1回制限
     do {

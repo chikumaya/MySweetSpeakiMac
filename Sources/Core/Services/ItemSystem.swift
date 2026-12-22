@@ -154,8 +154,8 @@ public final class ItemSystem {
             ]
             if nonInterruptible.contains(speaki.state) { continue }
 
-            // おしゃべり(CHAT)中はアイテム配置では中断しない（「叩く」のみで中止）
-            if world.social.isInChat(speaki) { continue }
+            // おしゃべり(CHAT)中は通常アイテム配置では中断しない（「叩く」・仲間の死/DeathWimple で中止）
+            if id != "DeathWimple" && world.social.isInChat(speaki) { continue }
 
             eligible.append(speaki)
         }

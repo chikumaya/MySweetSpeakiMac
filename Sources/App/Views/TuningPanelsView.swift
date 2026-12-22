@@ -323,7 +323,7 @@ struct PlaytestTuningPanelView: View {
                     step: 1
                 )
 
-                Text("※ おしゃべり中断は「叩く」のみ有効。好感度は 機嫌 × ランダム秒 で上昇します。")
+                Text("※ おしゃべり中断は「叩く」または「仲間の死」で発生。好感度は 機嫌 × ランダム秒 で上昇します。")
                     .font(.caption2)
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

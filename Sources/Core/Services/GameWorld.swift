@@ -900,8 +900,17 @@ public final class GameWorld {
         let sadDurationSec = playtestConfig.griefSadDurationSec
         let sadMs = sadDurationSec * 1000.0
 
-        for other in characters where other !== dyingChar && other.hasEmotion && other.state != .dying && !other.isPendingDeletion {
-            guard other.pos.distance(to: dyingChar.pos) <= radius else { continue }
+        let affected = characters.filter {
+            $0 !== dyingChar && $0.hasEmotion && $0.state != .dying && !$0.isPendingDeletion &&
+            $0.pos.distance(to: dyingChar.pos) <= radius
+        }
+
+        // 先に全対象のおしゃべり(CHAT)を解除し、後段で付与した 😢 絵文字がパートナー解除で消えないようにする
+        for other in affected where social.isInChat(other) {
+            _ = social.cancelSocialInteraction(other)
+        }
+
+        for other in affected {
             let prevEmotion = other.emotion
             if sadDurationSec > 0 {
                 other.stats.addMoodModifier(
@@ -912,7 +921,7 @@ public final class GameWorld {
                 )
                 other.refreshMoodNow(world: self)
                 other.updateBaseEmotion()
-                if (other.state == .idle || other.state == .walking) && other.emotion != prevEmotion {
+                if (other.state == .idle || other.state == .walking || other.state == .itemApproaching) && other.emotion != prevEmotion {
                     other.applySelectedAsset(for: other.state, world: self)
                 }
             }

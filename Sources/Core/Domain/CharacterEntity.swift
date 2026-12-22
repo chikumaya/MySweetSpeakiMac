@@ -407,11 +407,11 @@ public class CharacterEntity: Identifiable {
             checkFriendNPCTouch(world: world)
         }
 
-        // 死亡判定 (IDLE または WALKING 時のみ死亡プロセスへ移行)
+        // 死亡判定 (IDLE / WALKING / おしゃべり(CHAT)中に死亡プロセスへ移行)
         if state != .dying {
             let isStarving = hasHunger && stats.hunger <= 0
             let isDespaired = hasEmotion && stats.friendship <= GameConstants.despairThreshold
-            if (isStarving || isDespaired) && (state == .idle || state == .walking) {
+            if (isStarving || isDespaired) && (state == .idle || state == .walking || world.social.isInChat(self)) {
                 startDying(world: world)
             }
         }
@@ -432,6 +432,7 @@ public class CharacterEntity: Identifiable {
         stateElapsedMs = 0
         stopCurrentVoice()
         stopCriticalWail()
+        _ = world.social.cancelSocialInteraction(self, skipSelfReset: true)
         targetItem = nil
         activeItem = nil
         emotion = .sad

@@ -123,7 +123,7 @@ public class CharacterEntity: Identifiable {
 
     // 見た目・音声状態
     private static let missingLookAroundSound = "スピキガドコジャ.mp3"
-    private static let missingLookAroundFlipIntervalMs: Double = 500.0
+    private static let missingLookAroundFlipIntervalMs: Double = 200.0
     public var currentAsset: AssetVariation?
     public var currentAssetKey: String = ""
     public var currentVoice: VoicePlaybackHandle?

@@ -946,7 +946,7 @@ func runAllTests() throws {
             assertNear(sMiss.stats.friendship, -2.0, tol: 0.1, "Missing item -1.0/s * 2s = -2.0")
         }
 
-        // (e2) スピキガドコジャ.mp3 再生中は 0.5秒ごとに左右反転し、再生終了・停止・抑制時は反転しない
+        // (e2) スピキガドコジャ.mp3 再生中は 0.2秒ごとに左右反転し、再生終了・停止・抑制時は反転しない
         do {
             let (world, audio) = makeTestWorld(catalog: catalog)
             audio.soundDurations["スピキガドコジャ.mp3"] = 1.78
@@ -962,26 +962,26 @@ func runAllTests() throws {
             assertTrue(s1.currentVoiceFileName == "スピキガドコジャ.mp3", "First speaki must play スピキガドコジャ.mp3")
             assertTrue(s2.currentVoiceFileName == nil, "Suppressed second speaki must not track スピキガドコジャ.mp3")
 
-            stepWorld(world, seconds: 0.45)
-            assertTrue(s1.facingLeft == true, "Must NOT flip before 0.5s")
+            stepWorld(world, seconds: 0.15)
+            assertTrue(s1.facingLeft == true, "Must NOT flip before 0.2s")
             assertTrue(s2.facingLeft == true, "Suppressed speaki must NOT flip")
 
-            stepWorld(world, seconds: 0.10) // 0.55s
-            assertTrue(s1.facingLeft == false, "Must flip #1 at 0.5s")
-            assertTrue(s2.facingLeft == true, "Suppressed speaki must NOT flip at 0.55s")
+            stepWorld(world, seconds: 0.10) // 0.25s
+            assertTrue(s1.facingLeft == false, "Must flip #1 at 0.2s")
+            assertTrue(s2.facingLeft == true, "Suppressed speaki must NOT flip at 0.25s")
 
-            stepWorld(world, seconds: 0.50) // 1.05s
-            assertTrue(s1.facingLeft == true, "Must flip #2 at 1.0s")
+            stepWorld(world, seconds: 0.20) // 0.45s
+            assertTrue(s1.facingLeft == true, "Must flip #2 at 0.4s")
 
-            stepWorld(world, seconds: 0.50) // 1.55s
-            assertTrue(s1.facingLeft == false, "Must flip #3 at 1.5s")
+            stepWorld(world, seconds: 0.20) // 0.65s
+            assertTrue(s1.facingLeft == false, "Must flip #3 at 0.6s")
 
-            stepWorld(world, seconds: 0.30) // 1.85s (音声1.78s終了直後、itemAction継続中)
-            assertTrue(s1.facingLeft == false, "Must NOT flip after playback ends (1.85s)")
+            stepWorld(world, seconds: 1.20) // 1.85s (音声1.78s終了直後、8回反転して true、itemAction継続中)
+            assertTrue(s1.facingLeft == true, "Must stop at 8 flips (true) after playback ends (1.85s)")
             assertTrue(s1.currentVoiceFileName == nil, "currentVoiceFileName must clear after playback ends (got \(s1.currentVoiceFileName ?? "nil"))")
 
             stepWorld(world, seconds: 0.50) // 2.35s
-            assertTrue(s1.facingLeft == false, "Must NOT flip at 2.35s")
+            assertTrue(s1.facingLeft == true, "Must NOT flip at 2.35s")
             assertTrue(s2.facingLeft == true, "Suppressed speaki must remain unflipped")
 
             // 途中停止(stopCurrentVoice)で即座に反転停止
@@ -992,10 +992,10 @@ func runAllTests() throws {
             _ = stopWorld.items.removeItem(vanished2)
             s3.performItemAction(vanished2, world: stopWorld)
             s3.facingLeft = true
-            stepWorld(stopWorld, seconds: 0.55)
-            assertTrue(s3.facingLeft == false, "s3 must flip #1 at 0.5s before stop")
+            stepWorld(stopWorld, seconds: 0.25)
+            assertTrue(s3.facingLeft == false, "s3 must flip #1 at 0.2s before stop")
             s3.stopCurrentVoice()
-            stepWorld(stopWorld, seconds: 1.2)
+            stepWorld(stopWorld, seconds: 0.60)
             assertTrue(s3.facingLeft == false, "s3 must NOT flip after stopCurrentVoice()")
         }
 
